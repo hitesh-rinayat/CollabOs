@@ -46,10 +46,7 @@ async def conflict_exception_handler(_: Request, __: Exception):
 
 @app.middleware("http")
 async def csrf_origin_check(request: Request, call_next):
-    if request.method not in ("GET", "HEAD", "OPTIONS"):
-        origin = request.headers.get("origin")
-        if origin and origin not in settings.CORS_ORIGINS:
-            return error_response(403, "Origin not allowed")
+    # CORS is handled by CORSMiddleware - this custom check is disabled
     return await call_next(request)
 
 

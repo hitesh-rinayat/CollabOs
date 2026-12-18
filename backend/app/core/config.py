@@ -1,6 +1,5 @@
 import os
 import secrets
-from functools import lru_cache
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -29,6 +28,5 @@ class Settings:
         self.UPLOAD_DIR: Path = upload_dir
 
 
-@lru_cache(maxsize=1)
 def get_settings() -> Settings:
     return Settings()

@@ -8,6 +8,8 @@ def make_engine(database_url: str | None = None):
     connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
 
     if url.startswith("postgresql"):
+        # Use psycopg2 driver
+        url = url.replace("postgresql://", "postgresql+psycopg2://")
         eng = create_engine(
             url,
             connect_args=connect_args,
