@@ -206,7 +206,12 @@ export function RegisterPage() {
       });
       setSessionUser(u);
       toast.push('Account created! Welcome to CollabOS AI.', 'success');
-      nav(`/${u.role}/overview`);
+      const ret = sp.get('return');
+      if (ret && ret.startsWith(`/${u.role}/`)) {
+        nav(ret);
+      } else {
+        nav(`/${u.role}/overview`);
+      }
     } catch (err) {
       setError((err as Error).message);
     } finally {
