@@ -2,6 +2,7 @@ from dataclasses import dataclass
 import json
 from typing import Protocol
 import httpx
+from google import genai
 from app.core.config import get_settings
 
 
@@ -107,8 +108,40 @@ class AnthropicProvider:
             return AIResult(text=content, mode="live", provider="anthropic", data=parsed)
 
 
+class GeminiProvider:
+    mode = "live"
+    name = "gemini"
+
+    def __init__(self, api_key: str, model: str) -> None:
+        self.api_key = api_key
+        self.model = model or "gemini-1.5-flash"
+        self.client = genai.Client(api_key=api_key)
+
+    def generate(self, system: str, prompt: str, json_schema: dict | None = None) -> AIResult:
+        full_prompt = f"{system[:2000]}\n\n{prompt[:6000]}"
+        if json_schema:
+            full_prompt += "\n\nRespond strictly with valid JSON matching the requested fields."
+
+        response = self.client.models.generate_content(
+            model=self.model,
+            contents=full_prompt,
+        )
+        content = response.text
+
+        parsed = None
+        if json_schema:
+            try:
+                parsed = json.loads(content)
+            except json.JSONDecodeError:
+                parsed = None
+
+        return AIResult(text=content, mode="live", provider="gemini", data=parsed)
+
+
 def get_ai_provider() -> AIProvider:
     s = get_settings()
+    if s.AI_PROVIDER == "gemini" and s.GEMINI_API_KEY:
+        return GeminiProvider(s.GEMINI_API_KEY, s.AI_MODEL)
     if s.AI_PROVIDER == "openai" and s.OPENAI_API_KEY:
         return OpenAIProvider(s.OPENAI_API_KEY, s.AI_MODEL)
     if s.AI_PROVIDER == "anthropic" and s.ANTHROPIC_API_KEY:

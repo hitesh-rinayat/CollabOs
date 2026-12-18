@@ -6,7 +6,19 @@ from app.core.config import get_settings
 def make_engine(database_url: str | None = None):
     url = database_url or get_settings().DATABASE_URL
     connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    eng = create_engine(url, connect_args=connect_args, future=True)
+
+    if url.startswith("postgresql"):
+        eng = create_engine(
+            url,
+            connect_args=connect_args,
+            future=True,
+            pool_size=5,
+            max_overflow=10,
+            pool_pre_ping=True,
+        )
+    else:
+        eng = create_engine(url, connect_args=connect_args, future=True)
+
     if eng.dialect.name == "sqlite":
         @event.listens_for(eng, "connect")
         def _fk_pragma(conn, _):
