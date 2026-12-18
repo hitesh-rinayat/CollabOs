@@ -25,10 +25,72 @@ body {
   color: var(--text);
   font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
   overflow-x: hidden;
+  color-scheme: dark;
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* Guarantee visible text across native form controls and browser autofill */
+input,
+select,
+textarea,
+button {
+  color: var(--text);
+}
+
+select,
+select option,
+select optgroup {
+  background-color: #11172a;
+  color: #f5f6fc;
+  color-scheme: dark;
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  color: #b4bad0;
+  background-color: #11172a;
+  opacity: 0.85;
+  cursor: not-allowed;
+}
+
+input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(0.9) brightness(1.2);
+  cursor: pointer;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: #f5f6fc !important;
+  -webkit-box-shadow: 0 0 0 1000px #080b16 inset !important;
+  caret-color: #f5f6fc;
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* Recharts dark tooltip & legend contrast */
+.recharts-default-tooltip {
+  background-color: #11172a !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f5f6fc !important;
+}
+
+.recharts-tooltip-label {
+  color: #35c8e8 !important;
+  font-weight: 700;
+}
+
+.recharts-tooltip-item {
+  color: #f5f6fc !important;
+}
+
+.recharts-legend-item-text {
+  color: #d6daea !important;
 }
 
 :focus-visible {
@@ -48,7 +110,7 @@ body {
 }
 
 .glass-surface {
-  background: rgba(17, 23, 42, 0.78);
+  background: rgba(17, 23, 42, 0.82);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }

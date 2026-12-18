@@ -8,35 +8,40 @@ import { LandingPage } from './pages/public/LandingPage';
 import { HowItWorksPage } from './pages/public/HowItWorksPage';
 import { ExploreCreatorsPage } from './pages/public/ExploreCreatorsPage';
 import { ExploreCampaignsPage } from './pages/public/ExploreCampaignsPage';
-import { ForBrandsPage, ForCreatorsPage } from './pages/public/BenefitPages';
-import { LoginPage, RegisterPage } from './pages/public/AuthPages';
+import { ForBrandsPage } from './pages/public/ForBrandsPage';
+import { ForCreatorsPage } from './pages/public/ForCreatorsPage';
+import { LoginPage } from './pages/public/LoginPage';
+import { RegisterPage } from './pages/public/RegisterPage';
 
 import { BrandOverviewPage } from './pages/brand/BrandOverviewPage';
 import { BrandCampaignFormPage } from './pages/brand/BrandCampaignFormPage';
-import { BrandCampaignDetailPage, BrandCampaignsPage } from './pages/brand/BrandCampaignsAndDetail';
-import {
-  BrandApplicationsPage,
-  BrandCollaborationsPage,
-  BrandCreatorDetailPage,
-  BrandCreatorsPage,
-  BrandMessagesPage,
-  BrandShortlistPage,
-} from './pages/brand/BrandDiscoveryAndOps';
+import { BrandCampaignsPage } from './pages/brand/BrandCampaignsPage';
+import { BrandCampaignDetailPage } from './pages/brand/BrandCampaignDetailPage';
+import { BrandCreatorsPage } from './pages/brand/BrandCreatorsPage';
+import { BrandCreatorDetailPage } from './pages/brand/BrandCreatorDetailPage';
+import { BrandShortlistPage } from './pages/brand/BrandShortlistPage';
+import { BrandApplicationsPage } from './pages/brand/BrandApplicationsPage';
+import { BrandCollaborationsPage } from './pages/brand/BrandCollaborationsPage';
+import { BrandMessagesPage } from './pages/brand/BrandMessagesPage';
 
 import { CreatorOverviewPage } from './pages/creator/CreatorOverviewPage';
-import {
-  CreatorApplicationsPage,
-  CreatorCampaignDetailPage,
-  CreatorCampaignsPage,
-  CreatorCollaborationsPage,
-  CreatorInvitationsPage,
-  CreatorPortfolioPage,
-} from './pages/creator/CreatorMarketplacePages';
+import { CreatorCampaignsPage } from './pages/creator/CreatorCampaignsPage';
+import { CreatorCampaignDetailPage } from './pages/creator/CreatorCampaignDetailPage';
+import { CreatorApplicationsPage } from './pages/creator/CreatorApplicationsPage';
+import { CreatorInvitationsPage } from './pages/creator/CreatorInvitationsPage';
+import { CreatorCollaborationsPage } from './pages/creator/CreatorCollaborationsPage';
+import { CreatorSubmissionsPage } from './pages/creator/CreatorSubmissionsPage';
+import { CreatorPortfolioPage } from './pages/creator/CreatorPortfolioPage';
 
 import { CollaborationWorkspacePage } from './pages/shared/CollaborationWorkspacePage';
-import { BrandAnalyticsPage, CreatorAnalyticsPage, PaymentsOverviewPage } from './pages/shared/AnalyticsAndPaymentsPages';
-import { BrandAiAssistantPage, CreatorStudioPage, CreatorVideoAnalyzerPage } from './pages/shared/AiPages';
-import { NotificationsPage, SettingsPage } from './pages/shared/NotificationsAndSettingsPages';
+import { BrandAnalyticsPage } from './pages/shared/BrandAnalyticsPage';
+import { CreatorAnalyticsPage } from './pages/shared/CreatorAnalyticsPage';
+import { PaymentsOverviewPage } from './pages/shared/PaymentsOverviewPage';
+import { BrandAiAssistantPage } from './pages/shared/BrandAiAssistantPage';
+import { CreatorStudioPage } from './pages/shared/CreatorStudioPage';
+import { CreatorVideoAnalyzerPage } from './pages/shared/CreatorVideoAnalyzerPage';
+import { NotificationsPage } from './pages/shared/NotificationsPage';
+import { SettingsPage } from './pages/shared/SettingsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -51,7 +56,7 @@ function NotFoundPage() {
   return (
     <div className="max-w-lg mx-auto px-4 py-16">
       <Card className="text-center space-y-4 p-8">
-        <h1 className="text-2xl font-extrabold">Page not found</h1>
+        <h1 className="text-2xl font-extrabold text-ink">Page not found</h1>
         <p className="text-sm text-muted">The page you requested does not exist.</p>
         <Link to="/">
           <Button>Return Home</Button>
@@ -121,7 +126,7 @@ export function AppRoutes() {
                 <Route path="invitations" element={<CreatorInvitationsPage />} />
                 <Route path="collaborations" element={<CreatorCollaborationsPage />} />
                 <Route path="collaborations/:id" element={<CollaborationWorkspacePage />} />
-                <Route path="submissions" element={<CreatorCollaborationsPage />} />
+                <Route path="submissions" element={<CreatorSubmissionsPage />} />
                 <Route path="earnings" element={<PaymentsOverviewPage role="creator" />} />
                 <Route path="analytics" element={<CreatorAnalyticsPage />} />
                 <Route path="studio" element={<CreatorStudioPage />} />

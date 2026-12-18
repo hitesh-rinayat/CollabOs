@@ -18,6 +18,7 @@ import {
   Button,
   Card,
   EmptyState,
+  ErrorState,
   KpiCard,
   MatchBadge,
   SampleDataBadge,
@@ -70,6 +71,8 @@ export function CreatorOverviewPage() {
             <Skeleton key={i} className="h-28" />
           ))}
         </div>
+      ) : q.isError ? (
+        <ErrorState message={(q.error as Error).message} onRetry={() => q.refetch()} />
       ) : (
         <>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">

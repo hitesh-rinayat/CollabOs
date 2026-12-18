@@ -13,7 +13,13 @@ from app.models.entities import (
     CreatorProfile,
     User,
 )
-from app.schemas.api_schemas import CampaignCreateUpdate
+from app.schemas import (
+    CampaignCreateUpdate,
+    CampaignListResponse,
+    CampaignMatchesResponse,
+    CampaignOut,
+    STANDARD_ERROR_RESPONSES,
+)
 from app.services.matching import compute_match, get_creator_past_avg_engagement
 from app.services.notifications import create_notification
 from app.services.workflow import log_activity
@@ -41,7 +47,13 @@ def _notify_matching_creators(db: Session, campaign: Campaign) -> None:
             )
 
 
-@router.post("")
+@router.post(
+    "",
+    response_model=CampaignOut,
+    summary="Create a new brand campaign",
+    description="Creates a draft or immediately published campaign and notifies matching creators when published.",
+    responses={401: STANDARD_ERROR_RESPONSES[401], 403: STANDARD_ERROR_RESPONSES[403], 422: STANDARD_ERROR_RESPONSES[422]},
+)
 def create_campaign(
     payload: CampaignCreateUpdate,
     user: User = Depends(require_role("brand")),
@@ -87,7 +99,12 @@ def create_campaign(
     return serialize_campaign(c, _get_brand_profile(db, c.brand_id))
 
 
-@router.get("/mine")
+@router.get(
+    "/mine",
+    response_model=CampaignListResponse,
+    summary="List campaigns owned by the authenticated brand",
+    responses={401: STANDARD_ERROR_RESPONSES[401], 403: STANDARD_ERROR_RESPONSES[403]},
+)
 def list_my_campaigns(
     status: str = "",
     user: User = Depends(require_role("brand")),
@@ -107,7 +124,12 @@ def list_my_campaigns(
     return {"items": items, "total": len(items)}
 
 
-@router.get("")
+@router.get(
+    "",
+    response_model=CampaignListResponse,
+    summary="Browse published marketplace campaigns",
+    description="Filter, search, sort, and paginate published campaigns. When authenticated as a creator, includes deterministic match scores and application status.",
+)
 def list_marketplace_campaigns(
     q: str = "",
     city: str = "",
@@ -187,7 +209,12 @@ def list_marketplace_campaigns(
     return {"items": items[start : start + page_size], "total": total, "page": page, "page_size": page_size}
 
 
-@router.get("/{campaign_id}")
+@router.get(
+    "/{campaign_id}",
+    response_model=CampaignOut,
+    summary="Get campaign details",
+    responses={404: STANDARD_ERROR_RESPONSES[404]},
+)
 def get_campaign_detail(
     campaign_id: int,
     user: User | None = Depends(get_optional_user),
@@ -213,7 +240,18 @@ def get_campaign_detail(
     return data
 
 
-@router.put("/{campaign_id}")
+@router.put(
+    "/{campaign_id}",
+    response_model=CampaignOut,
+    summary="Update an existing campaign",
+    responses={
+        401: STANDARD_ERROR_RESPONSES[401],
+        403: STANDARD_ERROR_RESPONSES[403],
+        404: STANDARD_ERROR_RESPONSES[404],
+        409: STANDARD_ERROR_RESPONSES[409],
+        422: STANDARD_ERROR_RESPONSES[422],
+    },
+)
 def update_campaign(
     campaign_id: int,
     payload: CampaignCreateUpdate,
@@ -263,7 +301,17 @@ def update_campaign(
     return serialize_campaign(c, _get_brand_profile(db, c.brand_id))
 
 
-@router.post("/{campaign_id}/publish")
+@router.post(
+    "/{campaign_id}/publish",
+    response_model=CampaignOut,
+    summary="Publish a draft campaign",
+    responses={
+        401: STANDARD_ERROR_RESPONSES[401],
+        403: STANDARD_ERROR_RESPONSES[403],
+        404: STANDARD_ERROR_RESPONSES[404],
+        409: STANDARD_ERROR_RESPONSES[409],
+    },
+)
 def publish_campaign(
     campaign_id: int,
     user: User = Depends(require_role("brand")),
@@ -285,7 +333,12 @@ def publish_campaign(
     return serialize_campaign(c, _get_brand_profile(db, c.brand_id))
 
 
-@router.post("/{campaign_id}/close")
+@router.post(
+    "/{campaign_id}/close",
+    response_model=CampaignOut,
+    summary="Close a campaign to new applications",
+    responses={401: STANDARD_ERROR_RESPONSES[401], 403: STANDARD_ERROR_RESPONSES[403], 404: STANDARD_ERROR_RESPONSES[404]},
+)
 def close_campaign(
     campaign_id: int,
     user: User = Depends(require_role("brand")),
@@ -303,7 +356,12 @@ def close_campaign(
     return serialize_campaign(c, _get_brand_profile(db, c.brand_id))
 
 
-@router.get("/{campaign_id}/matches")
+@router.get(
+    "/{campaign_id}/matches",
+    response_model=CampaignMatchesResponse,
+    summary="Get deterministically ranked creator matches for a campaign",
+    responses={401: STANDARD_ERROR_RESPONSES[401], 403: STANDARD_ERROR_RESPONSES[403], 404: STANDARD_ERROR_RESPONSES[404]},
+)
 def get_campaign_matches(
     campaign_id: int,
     user: User = Depends(require_role("brand")),

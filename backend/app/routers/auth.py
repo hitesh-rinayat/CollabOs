@@ -14,20 +14,29 @@ from app.core.security import (
 from app.db.base import utcnow
 from app.db.session import get_db
 from app.models.entities import BrandProfile, CreatorProfile, User
-from app.schemas.api_schemas import (
+from app.schemas import (
     ChangePasswordRequest,
     LoginRequest,
     NotificationPrefsRequest,
+    NotificationPrefsResponse,
+    OkResponse,
     RegisterRequest,
+    STANDARD_ERROR_RESPONSES,
+    UserResponse,
 )
 from app.utils.serializers import serialize_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-@router.post("/register")
+@router.post(
+    "/register",
+    response_model=UserResponse,
+    summary="Register a new Brand or Creator account",
+    description="Creates a user account along with its role-specific Brand or Creator profile, sets an httpOnly session cookie, and returns the user payload with an access token.",
+    responses={409: STANDARD_ERROR_RESPONSES[409], 422: STANDARD_ERROR_RESPONSES[422]},
+)
 def register(payload: RegisterRequest, response: Response, request: Request, db: Session = Depends(get_db)):
-    print(f"DEBUG: Register request received: {payload}")
     rate_limit(request, "register", 20)
     email_norm = payload.email.lower()
     if db.query(User).filter(User.email == email_norm).first():
@@ -125,7 +134,13 @@ def register(payload: RegisterRequest, response: Response, request: Request, db:
     return data
 
 
-@router.post("/login")
+@router.post(
+    "/login",
+    response_model=UserResponse,
+    summary="Sign in with email and password",
+    description="Authenticates an existing user, issues an httpOnly session cookie and Bearer JWT.",
+    responses={401: STANDARD_ERROR_RESPONSES[401], 403: STANDARD_ERROR_RESPONSES[403]},
+)
 def login(payload: LoginRequest, response: Response, request: Request, db: Session = Depends(get_db)):
     rate_limit(request, "login", 30)
     user = db.query(User).filter(User.email == payload.email.lower()).first()
@@ -141,7 +156,12 @@ def login(payload: LoginRequest, response: Response, request: Request, db: Sessi
     return data
 
 
-@router.post("/logout")
+@router.post(
+    "/logout",
+    response_model=OkResponse,
+    summary="Sign out and invalidate active tokens",
+    responses={401: STANDARD_ERROR_RESPONSES[401]},
+)
 def logout(response: Response, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     user.generation += 1
     db.commit()
@@ -149,12 +169,22 @@ def logout(response: Response, user: User = Depends(get_current_user), db: Sessi
     return {"ok": True}
 
 
-@router.get("/me")
+@router.get(
+    "/me",
+    response_model=UserResponse,
+    summary="Get current authenticated user and profile",
+    responses={401: STANDARD_ERROR_RESPONSES[401]},
+)
 def me(user: User = Depends(get_current_user)):
     return serialize_user(user)
 
 
-@router.post("/change-password")
+@router.post(
+    "/change-password",
+    response_model=OkResponse,
+    summary="Update account password",
+    responses={401: STANDARD_ERROR_RESPONSES[401], 422: STANDARD_ERROR_RESPONSES[422]},
+)
 def change_password(
     payload: ChangePasswordRequest,
     response: Response,
@@ -170,7 +200,12 @@ def change_password(
     return {"ok": True, "message": "Password updated successfully."}
 
 
-@router.put("/notification-prefs")
+@router.put(
+    "/notification-prefs",
+    response_model=NotificationPrefsResponse,
+    summary="Update in-app notification preferences",
+    responses={401: STANDARD_ERROR_RESPONSES[401]},
+)
 def update_notification_prefs(
     payload: NotificationPrefsRequest,
     user: User = Depends(get_current_user),

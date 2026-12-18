@@ -2,25 +2,18 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
-import { api, buildQuery, formatCompactNumber, formatINR } from '../../lib/api';
-import { resolveCreatorImage } from '../../config/images';
+import { api, buildQuery } from '../../lib/api';
+import { useAuth } from '../../lib/auth';
+import { useMetaCategories } from '../../hooks/useMetaCategories';
 import { CreatorProfile } from '../../types';
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  ImageWithFallback,
-  Input,
-  Pagination,
-  SampleDataBadge,
-  Select,
-  SelfReportedBadge,
-  Skeleton,
-} from '../../components/ui';
+import { CreatorCard } from '../../components/cards/CreatorCard';
+import { Button, Card, EmptyState, ErrorState, Input, Pagination, Select, Skeleton } from '../../components/ui';
 
 export function ExploreCreatorsPage() {
   const [sp] = useSearchParams();
+  const { user } = useAuth();
+  const highlightId = Number(sp.get('highlight') || '0');
+
   const [q, setQ] = useState('');
   const [city, setCity] = useState('');
   const [niche, setNiche] = useState(sp.get('niche') || '');
@@ -28,10 +21,7 @@ export function ExploreCreatorsPage() {
   const [sort, setSort] = useState('followers');
   const [page, setPage] = useState(1);
 
-  const metaQ = useQuery({
-    queryKey: ['meta-categories'],
-    queryFn: () => api<{ niches: string[]; cities: Array<{ city: string; state: string }> }>('/meta/categories'),
-  });
+  const metaQ = useMetaCategories();
 
   const creatorsQ = useQuery({
     queryKey: ['public-creators', q, city, niche, platform, sort, page],
@@ -41,7 +31,7 @@ export function ExploreCreatorsPage() {
       ),
   });
 
-  const niches = ['', ...(metaQ.data?.niches ?? ['Food', 'Fashion', 'Fitness', 'Travel', 'Beauty', 'Lifestyle'])];
+  const niches = ['', ...(metaQ.data?.niches ?? [])];
   const cities = ['', ...(metaQ.data?.cities ?? []).map((c) => c.city).filter((c) => c !== 'Remote / Any')];
 
   return (
@@ -49,14 +39,20 @@ export function ExploreCreatorsPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
           <p className="text-xs font-bold uppercase tracking-widest text-accent">Public Creator Directory</p>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Explore Regional Creators</h1>
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">Explore Regional Creators</h1>
           <p className="text-sm text-muted">
             Public directory shows creator portfolios and self-reported metrics. Sign in as a Brand to shortlist or invite creators.
           </p>
         </div>
-        <Link to="/register?type=brand">
-          <Button>Join as Brand to Invite</Button>
-        </Link>
+        {user?.role === 'brand' ? (
+          <Link to="/brand/creators">
+            <Button>Open Brand Creator Discovery</Button>
+          </Link>
+        ) : (
+          <Link to="/register?type=brand">
+            <Button>Join as Brand to Invite</Button>
+          </Link>
+        )}
       </div>
 
       {/* Filters */}
@@ -122,12 +118,7 @@ export function ExploreCreatorsPage() {
           ))}
         </div>
       ) : creatorsQ.isError ? (
-        <Card className="text-center py-8 space-y-3">
-          <p className="text-danger text-sm">{(creatorsQ.error as Error).message}</p>
-          <Button variant="secondary" onClick={() => creatorsQ.refetch()}>
-            Retry
-          </Button>
-        </Card>
+        <ErrorState message={(creatorsQ.error as Error).message} onRetry={() => creatorsQ.refetch()} />
       ) : !creatorsQ.data?.items.length ? (
         <EmptyState
           title="No creators matched those filters"
@@ -149,61 +140,28 @@ export function ExploreCreatorsPage() {
       ) : (
         <>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {creatorsQ.data.items.map((cr) => {
-              const img = resolveCreatorImage(cr.avatar_url, cr.niche);
-              return (
-                <Card key={cr.id} className="flex flex-col justify-between space-y-4 hover:border-primary/40">
-                  <div className="space-y-3">
-                    <div className="flex items-start gap-3">
-                      <ImageWithFallback src={img.src} alt={cr.display_name} className="w-16 h-16 rounded-2xl shrink-0" />
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <h3 className="font-bold text-base text-ink truncate">{cr.display_name}</h3>
-                          {cr.is_sample && <SampleDataBadge />}
-                        </div>
-                        <p className="text-xs text-muted">
-                          {cr.niche} · {cr.city}, {cr.state}
-                        </p>
-                        <div className="flex flex-wrap gap-1">
-                          {(cr.languages || []).map((l) => (
-                            <Badge key={l} tone="neutral">
-                              {l}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                    <p className="text-xs text-muted line-clamp-2">{cr.bio || 'Regional content creator on CollabOS AI.'}</p>
-                    <div className="grid grid-cols-3 gap-2 bg-base/70 rounded-xl p-2.5 text-center border border-white/5">
-                      <div>
-                        <p className="text-[10px] text-muted">Followers</p>
-                        <p className="text-xs font-bold">{formatCompactNumber(cr.followers)}</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-muted">Avg Views</p>
-                        <p className="text-xs font-bold">{formatCompactNumber(cr.avg_views)}</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-muted">Engagement</p>
-                        <p className="text-xs font-bold text-accent">{cr.engagement_rate}%</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between text-xs">
-                      <SelfReportedBadge />
-                      <span className="text-muted">
-                        From <strong className="text-ink">{formatINR(cr.starting_budget)}</strong>
-                      </span>
-                    </div>
-                  </div>
-
-                  <Link to={`/login?return=${encodeURIComponent(`/brand/creators/${cr.user_id}`)}`}>
-                    <Button variant="secondary" className="w-full" size="sm">
-                      Sign in as Brand to Invite
-                    </Button>
-                  </Link>
-                </Card>
-              );
-            })}
+            {creatorsQ.data.items.map((cr) => (
+              <CreatorCard
+                key={cr.id}
+                creator={cr}
+                highlighted={highlightId === cr.user_id || highlightId === cr.id}
+                footer={
+                  user?.role === 'brand' ? (
+                    <Link to={`/brand/creators/${cr.user_id}`}>
+                      <Button className="w-full" size="sm">
+                        View Profile & Invite
+                      </Button>
+                    </Link>
+                  ) : (
+                    <Link to={`/login?return=${encodeURIComponent(`/brand/creators/${cr.user_id}`)}`}>
+                      <Button variant="secondary" className="w-full" size="sm">
+                        Sign in as Brand to Invite
+                      </Button>
+                    </Link>
+                  )
+                }
+              />
+            ))}
           </div>
           <Pagination
             page={creatorsQ.data.page}

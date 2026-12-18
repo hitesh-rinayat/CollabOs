@@ -171,3 +171,18 @@ export interface Collaboration {
   creator?: CreatorProfile | null;
   payment_summary: PaymentSummary;
 }
+
+export interface MetaCategories {
+  niches: string[];
+  industries: string[];
+  languages: string[];
+  cities: Array<{ city: string; state: string }>;
+  deliverable_types: Array<{ value: string; label: string }>;
+  compensation_types: Array<{ value: string; label: string }>;
+}
+
+export interface AiStatus {
+  mode: 'live' | 'demo';
+  provider: string;
+  banner: string;
+}

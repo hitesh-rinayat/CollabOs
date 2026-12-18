@@ -1,9 +1,24 @@
 from dataclasses import dataclass
 import json
+import re
 from typing import Protocol
 import httpx
 from google import genai
 from app.core.config import get_settings
+
+
+def _parse_json_lenient(content: str) -> dict | None:
+    text = (content or "").strip()
+    if not text:
+        return None
+    fenced = re.search(r"```(?:json)?\s*([\s\S]*?)```", text, re.IGNORECASE)
+    if fenced:
+        text = fenced.group(1).strip()
+    try:
+        parsed = json.loads(text)
+        return parsed if isinstance(parsed, dict) else None
+    except json.JSONDecodeError:
+        return None
 
 
 @dataclass
@@ -61,12 +76,7 @@ class OpenAIProvider:
             )
             resp.raise_for_status()
             content = resp.json()["choices"][0]["message"]["content"]
-            parsed = None
-            if json_schema:
-                try:
-                    parsed = json.loads(content)
-                except json.JSONDecodeError:
-                    parsed = None
+            parsed = _parse_json_lenient(content) if json_schema else None
             return AIResult(text=content, mode="live", provider="openai", data=parsed)
 
 
@@ -99,12 +109,7 @@ class AnthropicProvider:
             )
             resp.raise_for_status()
             content = resp.json()["content"][0]["text"]
-            parsed = None
-            if json_schema:
-                try:
-                    parsed = json.loads(content)
-                except json.JSONDecodeError:
-                    parsed = None
+            parsed = _parse_json_lenient(content) if json_schema else None
             return AIResult(text=content, mode="live", provider="anthropic", data=parsed)
 
 
@@ -126,15 +131,8 @@ class GeminiProvider:
             model=self.model,
             contents=full_prompt,
         )
-        content = response.text
-
-        parsed = None
-        if json_schema:
-            try:
-                parsed = json.loads(content)
-            except json.JSONDecodeError:
-                parsed = None
-
+        content = response.text or ""
+        parsed = _parse_json_lenient(content) if json_schema else None
         return AIResult(text=content, mode="live", provider="gemini", data=parsed)
 
 

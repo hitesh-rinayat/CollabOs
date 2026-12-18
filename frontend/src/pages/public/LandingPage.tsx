@@ -20,6 +20,7 @@ import {
   Badge,
   Button,
   Card,
+  ErrorState,
   ImageWithFallback,
   SampleDataBadge,
   SelfReportedBadge,
@@ -68,6 +69,8 @@ export function LandingPage() {
 
   const featuredCampaigns = campaignsQ.data?.items ?? [];
   const featuredCreators = creatorsQ.data?.items ?? [];
+  const heroCampaign = featuredCampaigns[0];
+  const heroCreator = featuredCreators[0];
 
   return (
     <div className="space-y-20 pb-20">
@@ -77,7 +80,7 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-20 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-6">
             <Badge tone="accent">Nagpur & Maharashtra Creator Ecosystem</Badge>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.06]">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.06] text-ink">
               Your Next Great Collaboration Starts Here.
             </h1>
             <p className="text-base sm:text-lg text-muted max-w-xl leading-relaxed">
@@ -116,38 +119,46 @@ export function LandingPage() {
                 lazy={false}
                 className="w-full aspect-[4/3]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-base/90 via-base/20 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-base/95 via-base/25 to-transparent" />
 
-              {/* Floating sample indicators */}
-              <div className="absolute top-4 left-4 glass-surface rounded-2xl p-3 max-w-[230px] space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-accent uppercase tracking-wider">Campaign Match</span>
-                  <SampleDataBadge />
+              {/* Dynamic floating indicators sourced from live API records */}
+              {heroCreator && (
+                <div className="absolute top-4 left-4 glass-surface rounded-2xl p-3 max-w-[250px] space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold text-accent uppercase tracking-wider">Featured Creator</span>
+                    {heroCreator.is_sample && <SampleDataBadge />}
+                  </div>
+                  <p className="text-sm font-bold text-ink truncate">{heroCreator.display_name}</p>
+                  <p className="text-[11px] text-muted">
+                    {heroCreator.niche} · {heroCreator.city} · {heroCreator.engagement_rate}% ER
+                  </p>
                 </div>
-                <p className="text-sm font-bold text-ink">92% Fit · Nagpur Food</p>
-                <p className="text-[11px] text-muted">Niche, city & budget aligned</p>
-              </div>
+              )}
 
-              <div className="absolute bottom-4 right-4 left-4 sm:left-auto sm:w-72 glass-surface rounded-2xl p-3.5 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-ink">Winter Brunch Launch</span>
-                  <Badge tone="success">Sample Active</Badge>
+              {heroCampaign && (
+                <div className="absolute bottom-4 right-4 left-4 sm:left-auto sm:w-80 glass-surface rounded-2xl p-3.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-ink truncate">{heroCampaign.title}</span>
+                    {heroCampaign.is_sample && <SampleDataBadge />}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center bg-base/75 rounded-xl p-2">
+                    <div>
+                      <p className="text-[10px] text-muted">Deliverables</p>
+                      <p className="text-xs font-bold text-ink">{heroCampaign.deliverables?.length || 1} item(s)</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-muted">Budget</p>
+                      <p className="text-xs font-bold text-success">
+                        {heroCampaign.budget_max > 0 ? formatINR(heroCampaign.budget_max) : 'Product'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-muted">City</p>
+                      <p className="text-xs font-bold text-accent">{heroCampaign.city}</p>
+                    </div>
+                  </div>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-center bg-base/60 rounded-xl p-2">
-                  <div>
-                    <p className="text-[10px] text-muted">Deliverables</p>
-                    <p className="text-xs font-bold">1 Reel + 3</p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] text-muted">Budget</p>
-                    <p className="text-xs font-bold">₹5,500</p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] text-muted">Stage</p>
-                    <p className="text-xs font-bold text-accent">Review</p>
-                  </div>
-                </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
@@ -158,7 +169,9 @@ export function LandingPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
             <p className="text-xs font-bold uppercase tracking-widest text-accent">How CollabOS Works</p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">One structured room from pitch to payout tracking</h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
+              One structured room from pitch to payout tracking
+            </h2>
           </div>
           <Link to="/how-it-works" className="text-sm font-semibold text-accent hover:underline flex items-center gap-1">
             View interactive flowchart <ArrowRight className="w-4 h-4" />
@@ -187,7 +200,7 @@ export function LandingPage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 gap-6">
         <Card className="space-y-4 p-7 border-primary/25">
           <Badge tone="primary">For Local Brands & D2C</Badge>
-          <h2 className="text-2xl font-extrabold">Run repeatable regional creator campaigns</h2>
+          <h2 className="text-2xl font-extrabold text-ink">Run repeatable regional creator campaigns</h2>
           <ul className="space-y-2.5 text-sm text-muted">
             <li className="flex gap-2">
               <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />
@@ -211,7 +224,7 @@ export function LandingPage() {
 
         <Card className="space-y-4 p-7 border-accent/25">
           <Badge tone="accent">For Regional Creators</Badge>
-          <h2 className="text-2xl font-extrabold">Turn your local audience into structured business</h2>
+          <h2 className="text-2xl font-extrabold text-ink">Turn your local audience into structured business</h2>
           <ul className="space-y-2.5 text-sm text-muted">
             <li className="flex gap-2">
               <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />
@@ -238,7 +251,9 @@ export function LandingPage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
         <div className="space-y-1">
           <p className="text-xs font-bold uppercase tracking-widest text-accent">Creator Categories</p>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Local businesses & regional voices across niches</h2>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
+            Local businesses & regional voices across niches
+          </h2>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           {CATEGORIES.map((cat) => (
@@ -263,7 +278,7 @@ export function LandingPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-accent">Featured Campaigns</p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Active local briefs open for pitches</h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">Active local briefs open for pitches</h2>
           </div>
           <Link to="/explore/campaigns" className="text-sm font-semibold text-accent hover:underline">
             View all campaigns →
@@ -275,6 +290,8 @@ export function LandingPage() {
               <Skeleton key={i} className="h-72" />
             ))}
           </div>
+        ) : campaignsQ.isError ? (
+          <ErrorState message={(campaignsQ.error as Error).message} onRetry={() => campaignsQ.refetch()} />
         ) : (
           <div className="grid md:grid-cols-3 gap-5">
             {featuredCampaigns.map((c) => {
@@ -317,7 +334,7 @@ export function LandingPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-accent">Featured Creators</p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Regional storytellers across Maharashtra</h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">Regional storytellers across Maharashtra</h2>
           </div>
           <Link to="/explore/creators" className="text-sm font-semibold text-accent hover:underline">
             Explore creator directory →
@@ -329,6 +346,8 @@ export function LandingPage() {
               <Skeleton key={i} className="h-64" />
             ))}
           </div>
+        ) : creatorsQ.isError ? (
+          <ErrorState message={(creatorsQ.error as Error).message} onRetry={() => creatorsQ.refetch()} />
         ) : (
           <div className="grid md:grid-cols-3 gap-5">
             {featuredCreators.map((cr) => {
@@ -371,7 +390,7 @@ export function LandingPage() {
             <div className="flex items-center gap-2 text-accent text-xs font-bold uppercase tracking-wider">
               <Sparkles className="w-4 h-4" /> End-to-End State Machine
             </div>
-            <h2 className="text-2xl font-extrabold">Every stage enforced from Applied to Completed</h2>
+            <h2 className="text-2xl font-extrabold text-ink">Every stage enforced from Applied to Completed</h2>
             <p className="text-sm text-muted">
               Shortlist → Negotiate → Accept into shared workspace → Submit versioned drafts → Request revisions or Approve → Publish → Record metrics & track payments.
             </p>
@@ -388,7 +407,7 @@ export function LandingPage() {
       <section className="max-w-4xl mx-auto px-4 sm:px-6 space-y-5">
         <div className="text-center space-y-1">
           <p className="text-xs font-bold uppercase tracking-widest text-accent">FAQ</p>
-          <h2 className="text-2xl sm:text-3xl font-extrabold">Honest answers on how CollabOS works</h2>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-ink">Honest answers on how CollabOS works</h2>
         </div>
         <div className="space-y-3">
           {FAQS.map((item, idx) => {
@@ -399,7 +418,7 @@ export function LandingPage() {
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  className="w-full flex items-center justify-between gap-4 p-5 text-left font-bold text-sm sm:text-base hover:bg-white/[0.02]"
+                  className="w-full flex items-center justify-between gap-4 p-5 text-left font-bold text-sm sm:text-base text-ink hover:bg-white/[0.02]"
                 >
                   <span>{item.q}</span>
                   <ChevronDown className={`w-4 h-4 text-muted shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
@@ -415,7 +434,7 @@ export function LandingPage() {
       <section className="max-w-5xl mx-auto px-4 sm:px-6">
         <Card className="p-8 sm:p-12 text-center space-y-5 border-primary/30">
           <Users className="w-10 h-10 text-accent mx-auto" />
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">Ready to run your next local campaign?</h2>
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-ink">Ready to run your next local campaign?</h2>
           <p className="text-sm sm:text-base text-muted max-w-xl mx-auto">
             Create a Brand or Creator account in minutes, or explore the seeded Nagpur & Maharashtra demo workspace.
           </p>

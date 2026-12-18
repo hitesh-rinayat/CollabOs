@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Edit3, Lock, MessageSquare, PlusCircle, Send, X } from 'lucide-react';
+import { Check, Edit3, Lock, MessageSquare, Send, X } from 'lucide-react';
 import { api, formatCompactNumber, formatDate, formatINR } from '../../lib/api';
-import { resolveCampaignImage } from '../../config/images';
 import { Application, Campaign, CreatorProfile } from '../../types';
 import {
   Badge,
   Button,
   Card,
+  ConfirmDialog,
   EmptyState,
-  ImageWithFallback,
+  ErrorState,
   Input,
   MatchBadge,
   Modal,
@@ -23,105 +23,13 @@ import {
   useToast,
 } from '../../components/ui';
 
-export function BrandCampaignsPage() {
-  const [filter, setFilter] = useState('');
-  const q = useQuery({
-    queryKey: ['brand-campaigns', filter],
-    queryFn: () => api<{ items: Campaign[] }>(`/campaigns/mine${filter ? `?status=${filter}` : ''}`),
-  });
-
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-accent">Campaign Management</p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold">Your Campaigns</h1>
-        </div>
-        <Link to="/brand/campaigns/new">
-          <Button>
-            <PlusCircle className="w-4 h-4" /> Create Campaign
-          </Button>
-        </Link>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        {[
-          ['', 'All'],
-          ['published', 'Published'],
-          ['draft', 'Drafts'],
-          ['closed', 'Closed'],
-        ].map(([val, lbl]) => (
-          <Button key={val} size="sm" variant={filter === val ? 'primary' : 'ghost'} onClick={() => setFilter(val)}>
-            {lbl}
-          </Button>
-        ))}
-      </div>
-
-      {q.isPending ? (
-        <div className="grid md:grid-cols-2 gap-4">
-          {[1, 2].map((i) => (
-            <Skeleton key={i} className="h-52" />
-          ))}
-        </div>
-      ) : !q.data?.items.length ? (
-        <EmptyState
-          title="No campaigns yet"
-          description="Create your first 6-step campaign brief to start receiving creator pitches."
-          action={
-            <Link to="/brand/campaigns/new">
-              <Button>Create Campaign</Button>
-            </Link>
-          }
-        />
-      ) : (
-        <div className="grid md:grid-cols-2 gap-5">
-          {q.data.items.map((c) => {
-            const img = resolveCampaignImage(c.cover_image_key, c.industry);
-            return (
-              <Card key={c.id} className="p-0 overflow-hidden flex flex-col justify-between">
-                <div>
-                  <div className="relative">
-                    <ImageWithFallback src={img.src} alt={img.alt} className="w-full h-40" />
-                    <div className="absolute top-3 left-3 flex gap-1.5">
-                      <StatusPill status={c.status} />
-                      {c.is_sample && <SampleDataBadge />}
-                    </div>
-                  </div>
-                  <div className="p-5 space-y-2">
-                    <h3 className="font-bold text-lg text-ink">{c.title}</h3>
-                    <p className="text-xs text-muted line-clamp-2">{c.description}</p>
-                    <div className="flex flex-wrap gap-3 text-xs text-muted pt-1">
-                      <span>{c.preferred_niche} · {c.city}</span>
-                      <span>Budget: {formatINR(c.budget_max)}</span>
-                      <span>{c.applications_count ?? 0} applications</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="px-5 pb-5 pt-3 border-t border-white/10 flex flex-wrap gap-2">
-                  <Link to={`/brand/campaigns/${c.id}`}>
-                    <Button size="sm">Manage & Applicants</Button>
-                  </Link>
-                  <Link to={`/brand/campaigns/${c.id}/edit`}>
-                    <Button size="sm" variant="ghost">
-                      <Edit3 className="w-3.5 h-3.5" /> Edit
-                    </Button>
-                  </Link>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function BrandCampaignDetailPage() {
   const { id } = useParams();
   const nav = useNavigate();
   const qc = useQueryClient();
   const toast = useToast();
   const [tab, setTab] = useState('applicants');
+  const [closeConfirmOpen, setCloseConfirmOpen] = useState(false);
 
   const [rejectModalApp, setRejectModalApp] = useState<Application | null>(null);
   const [rejectReason, setRejectReason] = useState('');
@@ -160,21 +68,36 @@ export function BrandCampaignDetailPage() {
   const c = campQ.data;
 
   const publishNow = async () => {
-    await api(`/campaigns/${id}/publish`, 'POST');
-    qc.invalidateQueries({ queryKey: ['brand-campaign', id] });
-    toast.push('Campaign published!', 'success');
+    try {
+      await api(`/campaigns/${id}/publish`, 'POST');
+      qc.invalidateQueries({ queryKey: ['brand-campaign', id] });
+      qc.invalidateQueries({ queryKey: ['brand-campaigns'] });
+      toast.push('Campaign published!', 'success');
+    } catch (err) {
+      toast.push((err as Error).message, 'error');
+    }
   };
 
   const closeNow = async () => {
-    await api(`/campaigns/${id}/close`, 'POST');
-    qc.invalidateQueries({ queryKey: ['brand-campaign', id] });
-    toast.push('Campaign closed.', 'info');
+    try {
+      await api(`/campaigns/${id}/close`, 'POST');
+      setCloseConfirmOpen(false);
+      qc.invalidateQueries({ queryKey: ['brand-campaign', id] });
+      qc.invalidateQueries({ queryKey: ['brand-campaigns'] });
+      toast.push('Campaign closed.', 'info');
+    } catch (err) {
+      toast.push((err as Error).message, 'error');
+    }
   };
 
   const shortlistApp = async (appId: number) => {
-    await api(`/applications/${appId}/shortlist`, 'POST');
-    qc.invalidateQueries({ queryKey: ['campaign-applications', id] });
-    toast.push('Applicant shortlisted.', 'success');
+    try {
+      await api(`/applications/${appId}/shortlist`, 'POST');
+      qc.invalidateQueries({ queryKey: ['campaign-applications', id] });
+      toast.push('Applicant shortlisted.', 'success');
+    } catch (err) {
+      toast.push((err as Error).message, 'error');
+    }
   };
 
   const submitReject = async () => {
@@ -235,7 +158,8 @@ export function BrandCampaignDetailPage() {
   };
 
   if (campQ.isPending) return <Skeleton className="h-64" />;
-  if (!c) return <p className="text-danger">Campaign not found.</p>;
+  if (campQ.isError) return <ErrorState message={(campQ.error as Error).message} onRetry={() => campQ.refetch()} />;
+  if (!c) return <ErrorState message="Campaign not found." />;
 
   return (
     <div className="space-y-6">
@@ -246,7 +170,7 @@ export function BrandCampaignDetailPage() {
             {c.is_sample && <SampleDataBadge />}
             <Badge tone="accent">{c.preferred_niche}</Badge>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold">{c.title}</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">{c.title}</h1>
           <p className="text-sm text-muted">
             {c.city}, {c.state} · Platform: {c.platform} · Budget: {formatINR(c.budget_min)} – {formatINR(c.budget_max)}
           </p>
@@ -259,7 +183,7 @@ export function BrandCampaignDetailPage() {
             </Button>
           )}
           {c.status === 'published' && (
-            <Button variant="danger" onClick={closeNow}>
+            <Button variant="danger" onClick={() => setCloseConfirmOpen(true)}>
               <Lock className="w-4 h-4" /> Close Campaign
             </Button>
           )}
@@ -283,7 +207,9 @@ export function BrandCampaignDetailPage() {
 
       {tab === 'applicants' && (
         <div className="space-y-4">
-          {!appsQ.data?.items?.length ? (
+          {appsQ.isError ? (
+            <ErrorState message={(appsQ.error as Error).message} onRetry={() => appsQ.refetch()} />
+          ) : !appsQ.data?.items?.length ? (
             <EmptyState
               title="No applications yet"
               description="Check the Recommended Creators tab to invite matching creators directly."
@@ -374,28 +300,34 @@ export function BrandCampaignDetailPage() {
 
       {tab === 'matches' && (
         <div className="grid md:grid-cols-2 gap-4">
-          {(matchesQ.data?.items ?? []).map((cr) => (
-            <Card key={cr.user_id} className="space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="font-bold text-base">{cr.display_name}</h3>
-                  <p className="text-xs text-muted">
-                    {cr.niche} · {cr.city} · {formatCompactNumber(cr.followers)} followers
-                  </p>
+          {matchesQ.isError ? (
+            <div className="md:col-span-2">
+              <ErrorState message={(matchesQ.error as Error).message} onRetry={() => matchesQ.refetch()} />
+            </div>
+          ) : (
+            (matchesQ.data?.items ?? []).map((cr) => (
+              <Card key={cr.user_id} className="space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-bold text-base text-ink">{cr.display_name}</h3>
+                    <p className="text-xs text-muted">
+                      {cr.niche} · {cr.city} · {formatCompactNumber(cr.followers)} followers
+                    </p>
+                  </div>
+                  <SelfReportedBadge />
                 </div>
-                <SelfReportedBadge />
-              </div>
-              <MatchBadge match={cr.match} />
-              <div className="flex justify-between items-center pt-2 border-t border-white/10">
-                <span className="text-xs text-muted">Starting {formatINR(cr.starting_budget)}</span>
-                <Link to={`/brand/creators/${cr.user_id}?campaign_id=${c.id}`}>
-                  <Button size="sm" variant="secondary">
-                    View & Invite
-                  </Button>
-                </Link>
-              </div>
-            </Card>
-          ))}
+                <MatchBadge match={cr.match} />
+                <div className="flex justify-between items-center pt-2 border-t border-white/10">
+                  <span className="text-xs text-muted">Starting {formatINR(cr.starting_budget)}</span>
+                  <Link to={`/brand/creators/${cr.user_id}?campaign_id=${c.id}`}>
+                    <Button size="sm" variant="secondary">
+                      View & Invite
+                    </Button>
+                  </Link>
+                </div>
+              </Card>
+            ))
+          )}
         </div>
       )}
 
@@ -422,6 +354,16 @@ export function BrandCampaignDetailPage() {
           </div>
         </Card>
       )}
+
+      {/* Confirm Close Campaign */}
+      <ConfirmDialog
+        open={closeConfirmOpen}
+        title="Close Campaign"
+        message="Closing this campaign stops new creator applications. Existing collaborations stay active."
+        confirmLabel="Close Campaign"
+        onConfirm={closeNow}
+        onCancel={() => setCloseConfirmOpen(false)}
+      />
 
       {/* Reject Modal */}
       <Modal open={Boolean(rejectModalApp)} onClose={() => setRejectModalApp(null)} title="Reject Application">

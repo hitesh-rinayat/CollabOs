@@ -182,22 +182,23 @@ npm run dev                        # http://localhost:5173
 `backend/.env.example`
 ```
 APP_ENV=development
-DATABASE_URL=sqlite:///./collabos.db
-SECRET_KEY=change-me
+DATABASE_URL=postgresql://postgres:your_password@localhost:5432/collabos
+SECRET_KEY=replace-with-a-32-plus-byte-random-secret-key
 ACCESS_TOKEN_EXPIRE_MINUTES=720
 CORS_ORIGINS=http://localhost:5173
 ENABLE_DEMO_ACCOUNTS=true
-AI_PROVIDER=none                   # none | anthropic | openai
+AI_PROVIDER=none                   # none | gemini | anthropic | openai
+GEMINI_API_KEY=
 ANTHROPIC_API_KEY=
 OPENAI_API_KEY=
-AI_MODEL=
+AI_MODEL=gemini-1.5-flash
 MAX_UPLOAD_MB=50
 UPLOAD_DIR=./uploads
 ```
 
 `frontend/.env.example`
 ```
-VITE_API_BASE_URL=http://localhost:8000/api
+VITE_API_BASE_URL=/api
 ```
 
 Interactive API docs must be reachable at `http://localhost:8000/docs`.
@@ -548,13 +549,13 @@ Pagination: `?page=1&page_size=12` → `{ items, total, page, page_size }`.
 
 ### Endpoint groups (agent must implement all)
 
-**Auth** — `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`
+**Auth** — `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`, `PUT /auth/notification-prefs`
 
 **Profiles** — `GET/PUT /brands/me`, `GET/PUT /creators/me`, `GET /creators` (filters, search, sort, paginate), `GET /creators/{id}`, `GET /brands/{id}`
 
 **Campaigns** — `POST /campaigns` (brand), `GET /campaigns` (marketplace, filters), `GET /campaigns/mine` (brand), `GET /campaigns/{id}`, `PUT /campaigns/{id}`, `POST /campaigns/{id}/publish`, `POST /campaigns/{id}/close`, `GET /campaigns/{id}/matches` (brand; ranked creators)
 
-**Applications** — `POST /campaigns/{id}/apply` (creator), `GET /applications/mine` (creator), `GET /campaigns/{id}/applications` (brand), `POST /applications/{id}/shortlist|reject|accept|withdraw`
+**Applications** — `POST /campaigns/{id}/apply` (creator), `GET /applications/mine` (creator), `GET /applications/brand` (brand), `GET /campaigns/{id}/applications` (brand), `POST /applications/{id}/shortlist|reject|accept|withdraw`
 
 **Proposals** — `GET /applications/{id}/proposals`, `POST /applications/{id}/proposals`, `POST /proposals/{id}/accept|decline`
 
@@ -566,11 +567,11 @@ Pagination: `?page=1&page_size=12` → `{ items, total, page, page_size }`.
 
 **Deliverables & references** — `GET/POST/PUT /collaborations/{id}/deliverables`, `GET/POST /collaborations/{id}/references`
 
-**Submissions & feedback** — `POST /collaborations/{id}/submissions` (creator), `GET /collaborations/{id}/submissions`, `POST /submissions/{id}/approve|request-revision|reject` (brand), `POST /submissions/{id}/comments`
+**Submissions & feedback** — `GET /submissions/mine` (creator), `POST /collaborations/{id}/submissions` (creator), `GET /collaborations/{id}/submissions`, `GET /submissions/{id}/file`, `POST /submissions/{id}/approve|request-revision|reject` (brand), `POST /submissions/{id}/comments`
 
 **Publication** — `POST /collaborations/{id}/publish-record`
 
-**Payments** — `GET/POST /collaborations/{id}/payments`, `PUT /payments/{id}`, `GET /collaborations/{id}/payment-summary`
+**Payments** — `GET /payments/overview`, `GET/POST /collaborations/{id}/payments`, `PUT /payments/{id}`, `GET /collaborations/{id}/payment-summary`
 
 **Metrics** — `GET/POST /collaborations/{id}/metrics`, `PUT /metrics/{id}`
 
@@ -582,7 +583,7 @@ Pagination: `?page=1&page_size=12` → `{ items, total, page, page_size }`.
 
 **Dashboard** — `GET /dashboard/brand`, `GET /dashboard/creator`
 
-**AI** — `GET /ai/status` (returns `{mode: "live"|"demo", provider}`), `POST /ai/campaign-brief`, `POST /ai/match-creators`, `POST /ai/creator-studio`, `POST /ai/insights`, `POST /ai/assistant`, `POST /ai/video-analyze`
+**AI** — `GET /ai/status` (returns `{mode: "live"|"demo", provider}`), `POST /ai/campaign-brief`, `POST /ai/match-creators`, `POST /ai/creator-studio`, `GET/POST/DELETE /ai/creator-notes`, `POST /ai/insights`, `POST /ai/assistant`, `POST /ai/video-analyze`
 
 **Meta** — `GET /health`, `GET /meta/categories` (niches, industries, languages, cities)
 
@@ -834,7 +835,12 @@ Run manually (and automate with Playwright if possible). Record the result in `D
 
 **E2E (Playwright, recommended):** the 27-step acceptance scenario.
 
-Provide `npm test` and `pytest` commands in the README.
+**Run commands:**
+- Backend tests: `cd backend && .venv/Scripts/python -m pytest -v` (or `pytest -v`)
+- Frontend tests: `cd frontend && npm test -- --run`
+- Frontend build: `cd frontend && npm run build`
+- Image QA: `python scripts/check_images.py`
+- E2E acceptance test: `cd frontend && npx playwright test`
 
 ---
 

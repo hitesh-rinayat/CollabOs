@@ -5,13 +5,17 @@ import { ArrowLeft, ArrowRight, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { api, formatINR } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { Campaign, DeliverableSpec } from '../../types';
+import { useMetaCategories } from '../../hooks/useMetaCategories';
+import { useAiStatus } from '../../hooks/useAiStatus';
 import {
   AiModeBanner,
   Badge,
   Button,
   Card,
+  ErrorState,
   Input,
   Select,
+  Skeleton,
   Stepper,
   Textarea,
   useToast,
@@ -69,16 +73,33 @@ export function BrandCampaignFormPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const aiStatusQ = useQuery({
-    queryKey: ['ai-status'],
-    queryFn: () => api<{ mode: string; provider: string; banner: string }>('/ai/status'),
-  });
+  const metaQ = useMetaCategories();
+  const aiStatusQ = useAiStatus();
 
   const existingQ = useQuery({
     queryKey: ['campaign-edit', id],
     queryFn: () => api<Campaign>(`/campaigns/${id}`),
     enabled: isEdit,
   });
+
+  const industries = metaQ.data?.industries ?? ['Food & Cafe', 'Fashion & Apparel', 'Fitness & Wellness', 'Beauty & Salon', 'Hospitality & Travel', 'D2C & Lifestyle'];
+  const niches = metaQ.data?.niches ?? ['Food', 'Fashion', 'Fitness', 'Travel', 'Lifestyle', 'Beauty', 'Music & Entertainment', 'Tech & Gadgets'];
+  const languages = metaQ.data?.languages ?? ['Hindi', 'Marathi', 'English', 'Hinglish'];
+  const deliverableTypes = metaQ.data?.deliverable_types ?? [
+    { value: 'ig_reel', label: 'Instagram Reel' },
+    { value: 'ig_story', label: 'Instagram Story' },
+    { value: 'ig_post', label: 'Instagram Post' },
+    { value: 'yt_short', label: 'YouTube Short' },
+    { value: 'yt_video', label: 'YouTube Video' },
+    { value: 'other', label: 'Other' },
+  ];
+  const compensationTypes = metaQ.data?.compensation_types ?? [
+    { value: 'fixed', label: 'Fixed budget' },
+    { value: 'range', label: 'Budget range' },
+    { value: 'product', label: 'Product exchange' },
+    { value: 'paid_plus_product', label: 'Paid + product' },
+    { value: 'negotiable', label: 'Negotiable' },
+  ];
 
   useEffect(() => {
     const c = existingQ.data;
@@ -139,7 +160,9 @@ export function BrandCampaignFormPage() {
       setAiSuggestions(b.suggestions || []);
       toast.push(`Generated brief draft in ${res.mode} mode. Review & edit before publishing.`, 'info');
     } catch (err) {
-      setError((err as Error).message);
+      const msg = (err as Error).message;
+      setError(msg);
+      toast.push(msg, 'error');
     } finally {
       setAiBusy(false);
     }
@@ -228,11 +251,16 @@ export function BrandCampaignFormPage() {
       toast.push(publishNow ? 'Campaign published to marketplace!' : 'Campaign saved as draft.', 'success');
       nav(`/brand/campaigns/${saved.id}`);
     } catch (err) {
-      setError((err as Error).message);
+      const msg = (err as Error).message;
+      setError(msg);
+      toast.push(msg, 'error');
     } finally {
       setSaving(false);
     }
   };
+
+  if (isEdit && existingQ.isPending) return <Skeleton className="h-72" />;
+  if (isEdit && existingQ.isError) return <ErrorState message={(existingQ.error as Error).message} onRetry={() => existingQ.refetch()} />;
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -273,21 +301,7 @@ export function BrandCampaignFormPage() {
 
             <div className="grid sm:grid-cols-2 gap-4">
               <Input label="Brand name" value={user?.profile?.business_name || user?.full_name || ''} disabled />
-              <Select
-                label="Industry"
-                value={industry}
-                onChange={(e) => setIndustry(e.target.value)}
-                options={[
-                  'Food & Cafe',
-                  'Fashion & Apparel',
-                  'Fitness & Wellness',
-                  'Beauty & Salon',
-                  'Hospitality & Travel',
-                  'D2C & Lifestyle',
-                  'Events & Entertainment',
-                  'Retail & Local Business',
-                ]}
-              />
+              <Select label="Industry" value={industry} onChange={(e) => setIndustry(e.target.value)} options={industries} />
             </div>
             <Input
               label="Campaign title"
@@ -313,12 +327,7 @@ export function BrandCampaignFormPage() {
 
         {step === 1 && (
           <div className="grid sm:grid-cols-2 gap-4">
-            <Select
-              label="Preferred creator niche"
-              value={preferredNiche}
-              onChange={(e) => setPreferredNiche(e.target.value)}
-              options={['Food', 'Fashion', 'Fitness', 'Travel', 'Lifestyle', 'Beauty', 'Music & Entertainment', 'Tech & Gadgets']}
-            />
+            <Select label="Preferred creator niche" value={preferredNiche} onChange={(e) => setPreferredNiche(e.target.value)} options={niches} />
             <Select
               label="Platform"
               value={platform}
@@ -333,12 +342,7 @@ export function BrandCampaignFormPage() {
             <Input label="State" value={state} onChange={(e) => setState(e.target.value)} />
             <Input label="Min followers" type="number" min={0} value={minFollowers} onChange={(e) => setMinFollowers(e.target.value)} />
             <Input label="Max followers (optional)" type="number" min={0} value={maxFollowers} onChange={(e) => setMaxFollowers(e.target.value)} />
-            <Select
-              label="Primary language"
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              options={['Hindi', 'Marathi', 'English', 'Hinglish', 'Gujarati', 'Tamil', 'Telugu', 'Kannada']}
-            />
+            <Select label="Primary language" value={language} onChange={(e) => setLanguage(e.target.value)} options={languages} />
             <Input
               label="Min engagement rate %"
               type="number"
@@ -374,14 +378,7 @@ export function BrandCampaignFormPage() {
                     onChange={(e) =>
                       setDeliverables((prev) => prev.map((x, i) => (i === idx ? { ...x, type: e.target.value as any } : x)))
                     }
-                    options={[
-                      { value: 'ig_reel', label: 'Instagram Reel' },
-                      { value: 'ig_story', label: 'Instagram Story' },
-                      { value: 'ig_post', label: 'Instagram Post' },
-                      { value: 'yt_short', label: 'YouTube Short' },
-                      { value: 'yt_video', label: 'YouTube Video' },
-                      { value: 'other', label: 'Other' },
-                    ]}
+                    options={deliverableTypes}
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -427,13 +424,7 @@ export function BrandCampaignFormPage() {
               label="Compensation structure"
               value={compensationType}
               onChange={(e) => setCompensationType(e.target.value as any)}
-              options={[
-                { value: 'fixed', label: 'Fixed budget' },
-                { value: 'range', label: 'Budget range' },
-                { value: 'product', label: 'Product exchange' },
-                { value: 'paid_plus_product', label: 'Paid + product' },
-                { value: 'negotiable', label: 'Negotiable' },
-              ]}
+              options={compensationTypes}
             />
             <div className="grid sm:grid-cols-2 gap-4">
               <Input label="Minimum budget ₹" type="number" min={0} value={budgetMin} onChange={(e) => setBudgetMin(e.target.value)} />
