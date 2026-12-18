@@ -1,0 +1,1 @@
+export async function api(path:string,method='GET',data?:unknown){let r=await fetch((import.meta.env.VITE_API_BASE_URL||'/api')+path,{method,credentials:'include',headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined});let j=await r.json();if(!r.ok)throw Error(j.error?.message||`Request failed (${r.status})`);return j}
