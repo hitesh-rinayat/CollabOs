@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useMetaCategories } from '../../hooks/useMetaCategories';
@@ -8,6 +8,7 @@ import { Badge, Button, Card, Input, Select, Textarea, useToast } from '../../co
 
 export function GoogleOnboardingPage() {
   const [sp] = useSearchParams();
+  const nav = useNavigate();
   const { setSessionUser } = useAuth();
   const toast = useToast();
   const metaQ = useMetaCategories();
