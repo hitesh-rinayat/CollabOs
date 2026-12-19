@@ -52,7 +52,8 @@ export function CreatorApplicationsPage() {
       await api(`/proposals/${propId}/${action}`, 'POST');
       qc.invalidateQueries({ queryKey: ['proposals', negotiateApp?.id] });
       qc.invalidateQueries({ queryKey: ['creator-applications'] });
-      toast.push(`Proposal ${action}ed.`, 'success');
+      const message = action === 'accept' ? 'Proposal accepted successfully' : 'Proposal declined';
+      toast.push(message, 'success');
     } catch (err) {
       toast.push((err as Error).message, 'error');
     }
@@ -79,7 +80,7 @@ export function CreatorApplicationsPage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-bold uppercase tracking-widest text-accent">Applications & Negotiation</p>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">Your Applications</h1>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-white">Your Applications</h1>
       </div>
 
       {q.isPending ? (
@@ -103,7 +104,7 @@ export function CreatorApplicationsPage() {
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-bold text-lg text-ink">{a.campaign?.title}</h3>
+                    <h3 className="font-bold text-lg text-white">{a.campaign?.title}</h3>
                     <StatusPill status={a.status} />
                     {a.is_sample && <SampleDataBadge />}
                   </div>
@@ -156,9 +157,9 @@ export function CreatorApplicationsPage() {
                 <span className="font-bold capitalize text-accent">{p.author_role} offer</span>
                 <StatusPill status={p.status} />
               </div>
-              <p className="font-bold text-sm text-ink">{formatINR(p.amount)}</p>
+              <p className="font-bold text-sm text-white">{formatINR(p.amount)}</p>
               <p className="text-muted">Terms: {p.terms}</p>
-              <p className="text-ink">{p.message}</p>
+              <p className="text-white">{p.message}</p>
               {p.author_role === 'brand' && (p.status === 'proposed' || p.status === 'countered') && (
                 <div className="flex gap-2 pt-1">
                   <Button size="sm" onClick={() => respondProposal(p.id, 'accept')}>

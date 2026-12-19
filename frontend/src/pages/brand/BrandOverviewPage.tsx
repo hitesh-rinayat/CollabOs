@@ -113,15 +113,15 @@ export function BrandOverviewPage() {
                   <div className="grid grid-cols-3 gap-3 bg-base/70 p-3 rounded-xl border border-white/5 text-center">
                     <div>
                       <p className="text-[11px] text-muted">Recorded Views</p>
-                      <p className="text-base font-bold">{(perf?.total_views ?? 0).toLocaleString('en-IN')}</p>
+                      <p className="text-base font-bold text-white">{(perf?.total_views ?? 0).toLocaleString('en-IN')}</p>
                     </div>
                     <div>
                       <p className="text-[11px] text-muted">Engagements</p>
-                      <p className="text-base font-bold">{(perf?.total_engagement ?? 0).toLocaleString('en-IN')}</p>
+                      <p className="text-base font-bold text-white">{(perf?.total_engagement ?? 0).toLocaleString('en-IN')}</p>
                     </div>
                     <div>
                       <p className="text-[11px] text-muted">Avg Eng. Rate</p>
-                      <p className="text-base font-bold text-accent">{perf?.avg_engagement_rate ?? 0}%</p>
+                      <p className="text-base font-bold text-white">{perf?.avg_engagement_rate ?? 0}%</p>
                     </div>
                   </div>
 

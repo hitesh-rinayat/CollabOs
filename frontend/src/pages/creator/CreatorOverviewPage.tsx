@@ -87,7 +87,7 @@ export function CreatorOverviewPage() {
           <div className="grid lg:grid-cols-12 gap-6">
             <div className="lg:col-span-7 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold">Recommended Campaigns</h2>
+                <h2 className="text-lg font-bold text-white">Recommended Campaigns</h2>
                 <Link to="/creator/campaigns" className="text-xs font-semibold text-accent hover:underline">
                   Browse Marketplace →
                 </Link>
@@ -105,11 +105,11 @@ export function CreatorOverviewPage() {
               ) : (
                 <div className="space-y-3">
                   {q.data.recommended_campaigns.map((c) => (
-                    <Card key={c.id} className="space-y-3">
+                    <Card key={c.id} className="space-y-3 hover:bg-surface-elevated/80 hover:border-accent/50 cursor-pointer">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-bold text-base">{c.title}</h3>
+                            <h3 className="font-bold text-base text-white">{c.title}</h3>
                             {c.is_sample && <SampleDataBadge />}
                           </div>
                           <p className="text-xs text-muted">
@@ -133,7 +133,7 @@ export function CreatorOverviewPage() {
             </div>
 
             <Card className="lg:col-span-5 space-y-4 h-fit">
-              <h2 className="text-lg font-bold">Quick Actions & Activity</h2>
+              <h2 className="text-lg font-bold text-white">Quick Actions & Activity</h2>
               <div className="grid grid-cols-2 gap-2">
                 <Link to="/creator/campaigns">
                   <Button size="sm" variant="secondary" className="w-full justify-start">
