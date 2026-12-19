@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useMetaCategories } from '../../hooks/useMetaCategories';
@@ -8,7 +8,6 @@ import { Badge, Button, Card, Input, Select, Textarea, useToast } from '../../co
 
 export function GoogleOnboardingPage() {
   const [sp] = useSearchParams();
-  const nav = useNavigate();
   const { setSessionUser } = useAuth();
   const toast = useToast();
   const metaQ = useMetaCategories();
@@ -78,7 +77,7 @@ export function GoogleOnboardingPage() {
       .catch((err) => {
         setError((err as Error).message);
         toast.push((err as Error).message, 'error');
-        setTimeout(() => nav('/login'), 2000);
+        setTimeout(() => window.location.href = '/login', 2000);
       });
   }, [sp, nav, toast]);
 
@@ -136,7 +135,7 @@ export function GoogleOnboardingPage() {
       });
       setSessionUser(u);
       toast.push('Account created with Google! Welcome to CollabOS AI.', 'success');
-      nav(`/${u.role}/overview`);
+      window.location.href = `/${u.role}/overview`;
     } catch (err) {
       const msg = (err as Error).message;
       setError(msg);

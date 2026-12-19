@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -9,7 +9,6 @@ import { Badge, Button, Card, Input, Select, Textarea, useToast } from '../../co
 
 export function RegisterPage() {
   const [sp] = useSearchParams();
-  const nav = useNavigate();
   const { setSessionUser } = useAuth();
   const toast = useToast();
   const metaQ = useMetaCategories();
@@ -121,11 +120,18 @@ export function RegisterPage() {
       setSessionUser(u);
       toast.push('Account created! Welcome to CollabOS AI.', 'success');
       const ret = sp.get('return');
-      if (ret && ret.startsWith(`/${u.role}/`)) {
-        nav(ret);
-      } else {
-        nav(`/${u.role}/overview`);
+      if (ret) {
+        try {
+          const decodedRet = decodeURIComponent(ret);
+          if (decodedRet.startsWith(`/${u.role}/`)) {
+            window.location.href = decodedRet;
+            return;
+          }
+        } catch {
+          // If decode fails, just use default
+        }
       }
+      window.location.href = `/${u.role}/overview`;
     } catch (err) {
       const msg = (err as Error).message;
       setError(msg);

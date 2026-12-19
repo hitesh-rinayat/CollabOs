@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -8,7 +8,6 @@ import { Badge, Button, Card, Input, useToast } from '../../components/ui';
 
 export function LoginPage() {
   const [sp] = useSearchParams();
-  const nav = useNavigate();
   const { setSessionUser } = useAuth();
   const toast = useToast();
 
@@ -58,11 +57,18 @@ export function LoginPage() {
       setSessionUser(u);
       toast.push(`Signed in as ${u.full_name}`, 'success');
       const ret = sp.get('return');
-      if (ret && ret.startsWith(`/${u.role}/`)) {
-        nav(ret);
-      } else {
-        nav(`/${u.role}/overview`);
+      if (ret) {
+        try {
+          const decodedRet = decodeURIComponent(ret);
+          if (decodedRet.startsWith(`/${u.role}/`)) {
+            window.location.href = decodedRet;
+            return;
+          }
+        } catch {
+          // If decode fails, just use default
+        }
       }
+      window.location.href = `/${u.role}/overview`;
     } catch (err) {
       const msg = (err as Error).message;
       setError(msg);

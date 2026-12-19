@@ -191,7 +191,7 @@ export function SettingsPage() {
           size="sm"
           onClick={async () => {
             await logout();
-            nav('/');
+            window.location.href = '/login';
           }}
         >
           Sign Out

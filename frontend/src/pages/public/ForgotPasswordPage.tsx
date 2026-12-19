@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { Button, Card, Input, useToast } from '../../components/ui';
 
 type Step = 'request' | 'verify' | 'reset' | 'success';
 
 export function ForgotPasswordPage() {
-  const nav = useNavigate();
   const toast = useToast();
 
   const [step, setStep] = useState<Step>('request');
@@ -202,7 +201,7 @@ export function ForgotPasswordPage() {
               </div>
               <p className="text-sm text-muted">Your password has been successfully reset.</p>
             </div>
-            <Button onClick={() => nav('/login')} className="w-full">
+            <Button onClick={() => window.location.href = '/login'} className="w-full">
               Go to Sign In
             </Button>
           </div>

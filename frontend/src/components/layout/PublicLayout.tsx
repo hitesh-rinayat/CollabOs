@@ -49,7 +49,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
                   variant="ghost"
                   onClick={async () => {
                     await logout();
-                    nav('/');
+                    window.location.href = '/login';
                   }}
                 >
                   Log out
@@ -98,9 +98,22 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
             </Link>
             <div className="pt-2 flex gap-2">
               {user ? (
-                <Link to={`/${user.role}/overview`} className="flex-1" onClick={() => setMobileMenu(false)}>
-                  <Button className="w-full">Open Workspace</Button>
-                </Link>
+                <>
+                  <Link to={`/${user.role}/overview`} className="flex-1" onClick={() => setMobileMenu(false)}>
+                    <Button className="w-full">Open Workspace</Button>
+                  </Link>
+                  <Button
+                    variant="ghost"
+                    className="w-full"
+                    onClick={async () => {
+                      await logout();
+                      setMobileMenu(false);
+                      window.location.href = '/login';
+                    }}
+                  >
+                    Log out
+                  </Button>
+                </>
               ) : (
                 <>
                   <Link to="/login" className="flex-1" onClick={() => setMobileMenu(false)}>
