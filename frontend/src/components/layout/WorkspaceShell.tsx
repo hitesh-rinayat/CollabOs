@@ -107,7 +107,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
             variant="ghost"
             onClick={async () => {
               await logout();
-              nav('/');
+              window.location.href = '/login';
             }}
             aria-label="Log out"
           >

@@ -43,6 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await api('/auth/logout', 'POST');
     } finally {
       setSessionUser(null);
+      qc.clear();
     }
   };
 

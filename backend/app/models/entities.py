@@ -18,11 +18,13 @@ class User(Base, TimestampMixin):
     __tablename__ = "users"
 
     email = Column(String(254), unique=True, index=True, nullable=False)
-    password_hash = Column(String(255), nullable=False)
+    password_hash = Column(String(255), nullable=False, default="")
     full_name = Column(String(120), nullable=False)
     role = Column(String(20), index=True, nullable=False)  # brand | creator
     city = Column(String(100), nullable=False, default="")
     state = Column(String(100), nullable=False, default="")
+    auth_provider = Column(String(30), default="local", nullable=False)  # local | google | hybrid
+    google_sub = Column(String(255), unique=True, index=True, nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
     last_login_at = Column(DateTime(timezone=True), nullable=True)
     generation = Column(Integer, default=0, nullable=False)
@@ -34,6 +36,18 @@ class User(Base, TimestampMixin):
 
     brand_profile = relationship("BrandProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
     creator_profile = relationship("CreatorProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
+
+
+class PasswordResetOTP(Base, TimestampMixin):
+    __tablename__ = "password_reset_otps"
+
+    user_id = Column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    email = Column(String(254), index=True, nullable=False)
+    otp_hash = Column(String(255), nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    attempts = Column(Integer, default=0, nullable=False)
+    is_used = Column(Boolean, default=False, nullable=False)
+    used_at = Column(DateTime(timezone=True), nullable=True)
 
 
 class BrandProfile(Base, TimestampMixin):

@@ -12,6 +12,8 @@ import { ForBrandsPage } from './pages/public/ForBrandsPage';
 import { ForCreatorsPage } from './pages/public/ForCreatorsPage';
 import { LoginPage } from './pages/public/LoginPage';
 import { RegisterPage } from './pages/public/RegisterPage';
+import { ForgotPasswordPage } from './pages/public/ForgotPasswordPage';
+import { GoogleOnboardingPage } from './pages/public/GoogleOnboardingPage';
 
 import { BrandOverviewPage } from './pages/brand/BrandOverviewPage';
 import { BrandCampaignFormPage } from './pages/brand/BrandCampaignFormPage';
@@ -78,6 +80,8 @@ export function AppRoutes() {
       <Route path="/for-creators" element={<PublicLayout><ForCreatorsPage /></PublicLayout>} />
       <Route path="/login" element={<PublicLayout><LoginPage /></PublicLayout>} />
       <Route path="/register" element={<PublicLayout><RegisterPage /></PublicLayout>} />
+      <Route path="/forgot-password" element={<PublicLayout><ForgotPasswordPage /></PublicLayout>} />
+      <Route path="/auth/google-onboarding" element={<PublicLayout><GoogleOnboardingPage /></PublicLayout>} />
 
       {/* Brand Protected Routes */}
       <Route

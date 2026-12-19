@@ -42,12 +42,18 @@ from app.schemas.applications import (
     ShortlistRequest,
 )
 from app.schemas.auth import (
+    AuthProvidersResponse,
     ChangePasswordRequest,
+    ForgotPasswordRequest,
+    GoogleCompleteRequest,
     LoginRequest,
     NotificationPrefsRequest,
     NotificationPrefsResponse,
     RegisterRequest,
+    ResetPasswordRequest,
     UserResponse,
+    VerifyOtpRequest,
+    VerifyOtpResponse,
 )
 from app.schemas.campaigns import (
     CampaignCreateUpdate,
@@ -129,6 +135,7 @@ __all__ = [
     "ApplicationListResponse",
     "ApplicationOut",
     "ApplyCampaignRequest",
+    "AuthProvidersResponse",
     "BrandAnalyticsResponse",
     "BrandDashboardResponse",
     "BrandProfileOut",
@@ -155,6 +162,8 @@ __all__ = [
     "DeliverableOut",
     "ErrorDetail",
     "ErrorResponse",
+    "ForgotPasswordRequest",
+    "GoogleCompleteRequest",
     "HealthResponse",
     "InvitationAcceptResponse",
     "InvitationCreateRequest",
@@ -188,6 +197,7 @@ __all__ = [
     "ReferenceOut",
     "RegisterRequest",
     "RejectApplicationRequest",
+    "ResetPasswordRequest",
     "STANDARD_ERROR_RESPONSES",
     "SavedCampaignMutationResponse",
     "SavedCampaignRequest",
@@ -204,4 +214,6 @@ __all__ = [
     "TransitionRequest",
     "UnreadCountResponse",
     "UserResponse",
+    "VerifyOtpRequest",
+    "VerifyOtpResponse",
 ]

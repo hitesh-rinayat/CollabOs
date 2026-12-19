@@ -98,6 +98,34 @@ select:-webkit-autofill {
   outline-offset: 2px;
 }
 
+h1::selection,
+h2::selection,
+h3::selection,
+h4::selection,
+h5::selection,
+h6::selection,
+input::selection,
+textarea::selection,
+select::selection,
+label::selection {
+  background-color: var(--accent);
+  color: var(--bg-base);
+}
+
+h1::-moz-selection,
+h2::-moz-selection,
+h3::-moz-selection,
+h4::-moz-selection,
+h5::-moz-selection,
+h6::-moz-selection,
+input::-moz-selection,
+textarea::-moz-selection,
+select::-moz-selection,
+label::-moz-selection {
+  background-color: var(--accent);
+  color: var(--bg-base);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
