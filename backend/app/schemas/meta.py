@@ -44,4 +44,6 @@ class MetaCategoriesResponse(OutBase):
 class HealthResponse(OutBase):
     status: str
     demo_accounts: bool
+    google_oauth_enabled: bool = False
+    smtp_configured: bool = False
     ai: AIStatusResponse

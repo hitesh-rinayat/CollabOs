@@ -35,6 +35,7 @@ def serialize_user(user: User) -> dict:
         "role": user.role,
         "city": user.city,
         "state": user.state,
+        "auth_provider": getattr(user, "auth_provider", "local"),
         "is_active": user.is_active,
         "is_sample": user.is_sample,
         "notification_prefs": user.notification_prefs,
