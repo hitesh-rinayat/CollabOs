@@ -63,9 +63,9 @@ export function HowItWorksPage() {
         <Badge tone="accent">
           <GitBranch className="w-3.5 h-3.5" /> Verified System Workflow
         </Badge>
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">How CollabOS AI Works</h1>
+        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-ink">How CollabOS AI Works</h1>
         <p className="text-muted text-base sm:text-lg">
-          Every stage below maps directly to our backend state machine (`services/workflow.py`). Invalid transitions are rejected with HTTP 409 Conflict, and both Brand and Creator view the exact same shared record.
+          Every stage below maps directly to our backend state machine (<code className="text-accent">services/workflow.py</code>). Invalid transitions are rejected with HTTP 409 Conflict, and both Brand and Creator view the exact same shared record.
         </p>
       </div>
 

@@ -2,9 +2,18 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ImageWithFallback, MatchBadge, ProgressTracker, StatusPill, ToastProvider } from '../components/ui';
+import {
+  ErrorState,
+  ImageWithFallback,
+  MatchBadge,
+  ProgressTracker,
+  StatusPill,
+  ToastProvider,
+  useToast,
+} from '../components/ui';
 import { AuthProvider, ProtectedRoute } from '../lib/auth';
-import { LoginPage } from '../pages/public/AuthPages';
+import { LoginPage } from '../pages/public/LoginPage';
+import { RegisterPage } from '../pages/public/RegisterPage';
 
 afterEach(() => {
   cleanup();
@@ -21,6 +30,15 @@ function wrap(ui: React.ReactNode, route = '/') {
         </ToastProvider>
       </AuthProvider>
     </QueryClientProvider>
+  );
+}
+
+function ToastTrigger() {
+  const toast = useToast();
+  return (
+    <button type="button" onClick={() => toast.push('Saved successfully', 'success')}>
+      Trigger Toast
+    </button>
   );
 }
 
@@ -96,13 +114,31 @@ describe('CollabOS UI Kit & Guards', () => {
   });
 
   it('blocks weak password validation on RegisterPage', async () => {
-    const { RegisterPage } = await import('../pages/public/AuthPages');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ niches: ['Food'], industries: ['Food & Cafe'] }), { status: 200 }))
+    );
     wrap(<RegisterPage />);
     fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Test User' } });
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'test@example.com' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'weakpass' } });
     fireEvent.change(screen.getByLabelText('Business name'), { target: { value: 'Test Brand' } });
     fireEvent.click(screen.getByRole('button', { name: /Create brand account/i }));
-    expect(await screen.findByRole('alert')).toBeTruthy();
+    const alerts = await screen.findAllByText(/Password must be at least 8 characters/i);
+    expect(alerts.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('renders ErrorState retry button and Toast notifications', () => {
+    const onRetry = vi.fn();
+    render(
+      <ToastProvider>
+        <ErrorState message="Server offline" onRetry={onRetry} />
+        <ToastTrigger />
+      </ToastProvider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Try Again/i }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: /Trigger Toast/i }));
+    expect(screen.getByText('Saved successfully')).toBeTruthy();
   });
 });

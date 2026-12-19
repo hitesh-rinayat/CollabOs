@@ -6,6 +6,7 @@ _tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 os.environ["DATABASE_URL"] = "sqlite:///" + (Path(_tmp.name) / "qa.db").as_posix()
 os.environ["UPLOAD_DIR"] = (Path(_tmp.name) / "uploads").as_posix()
 os.environ["AI_PROVIDER"] = "none"
+os.environ["SECRET_KEY"] = "test-secret-key-at-least-32-bytes-long-for-hs256"
 
 import pytest
 from fastapi.testclient import TestClient

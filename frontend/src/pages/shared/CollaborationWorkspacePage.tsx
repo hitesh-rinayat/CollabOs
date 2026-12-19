@@ -18,6 +18,7 @@ import {
   Badge,
   Button,
   Card,
+  ErrorState,
   Input,
   Modal,
   ProgressTracker,
@@ -129,7 +130,7 @@ export function CollaborationWorkspacePage() {
   };
 
   if (collabQ.isPending) return <Skeleton className="h-80" />;
-  if (collabQ.isError) return <p className="text-danger">{(collabQ.error as Error).message}</p>;
+  if (collabQ.isError) return <ErrorState message={(collabQ.error as Error).message} onRetry={() => collabQ.refetch()} />;
   const col = collabQ.data;
   if (!col || !user) return null;
 
@@ -316,9 +317,14 @@ export function CollaborationWorkspacePage() {
   const sendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!msgText.trim()) return;
-    await api(`/collaborations/${id}/messages`, 'POST', { body: msgText });
-    setMsgText('');
-    refreshAll();
+    try {
+      await api(`/collaborations/${id}/messages`, 'POST', { body: msgText });
+      setMsgText('');
+      refreshAll();
+      toast.push('Message sent.', 'success');
+    } catch (err) {
+      toast.push((err as Error).message, 'error');
+    }
   };
 
   return (
@@ -428,14 +434,18 @@ export function CollaborationWorkspacePage() {
                 <Select
                   value={d.status}
                   onChange={async (e) => {
-                    await api(`/collaborations/${id}/deliverables/${d.id}`, 'PUT', {
-                      type: d.type,
-                      description: d.description,
-                      quantity: d.quantity,
-                      status: e.target.value,
-                    });
-                    refreshAll();
-                    toast.push('Deliverable status updated.', 'success');
+                    try {
+                      await api(`/collaborations/${id}/deliverables/${d.id}`, 'PUT', {
+                        type: d.type,
+                        description: d.description,
+                        quantity: d.quantity,
+                        status: e.target.value,
+                      });
+                      refreshAll();
+                      toast.push('Deliverable status updated.', 'success');
+                    } catch (err) {
+                      toast.push((err as Error).message, 'error');
+                    }
                   }}
                   options={['pending', 'in_progress', 'submitted', 'approved'].map((s) => ({
                     value: s,

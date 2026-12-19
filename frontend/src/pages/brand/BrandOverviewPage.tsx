@@ -17,6 +17,7 @@ import {
   Button,
   Card,
   EmptyState,
+  ErrorState,
   KpiCard,
   SampleDataBadge,
   Skeleton,
@@ -67,12 +68,7 @@ export function BrandOverviewPage() {
           ))}
         </div>
       ) : q.isError ? (
-        <Card className="p-6 text-center space-y-2">
-          <p className="text-danger text-sm">{(q.error as Error).message}</p>
-          <Button variant="secondary" size="sm" onClick={() => q.refetch()}>
-            Retry
-          </Button>
-        </Card>
+        <ErrorState message={(q.error as Error).message} onRetry={() => q.refetch()} />
       ) : (
         <>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">

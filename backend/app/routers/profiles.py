@@ -1,23 +1,41 @@
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import asc, desc, or_
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from app.core.deps import get_optional_user, require_role
 from app.core.errors import fail
 from app.db.session import get_db
 from app.models.entities import BrandProfile, Campaign, CreatorProfile, User
-from app.schemas.api_schemas import BrandProfileUpdate, CreatorProfileUpdate
+from app.schemas import (
+    BrandProfileOut,
+    BrandProfileUpdate,
+    CreatorListResponse,
+    CreatorProfileOut,
+    CreatorProfileUpdate,
+    STANDARD_ERROR_RESPONSES,
+    UserResponse,
+)
 from app.services.matching import compute_match, get_creator_past_avg_engagement
 from app.utils.serializers import serialize_brand_profile, serialize_creator_profile, serialize_user
 
 router = APIRouter(tags=["profiles"])
 
 
-@router.get("/brands/me")
+@router.get(
+    "/brands/me",
+    response_model=UserResponse,
+    summary="Get authenticated brand profile",
+    responses={401: STANDARD_ERROR_RESPONSES[401], 403: STANDARD_ERROR_RESPONSES[403]},
+)
 def get_my_brand(user: User = Depends(require_role("brand"))):
     return serialize_user(user)
 
 
-@router.put("/brands/me")
+@router.put(
+    "/brands/me",
+    response_model=UserResponse,
+    summary="Update authenticated brand profile",
+    responses={401: STANDARD_ERROR_RESPONSES[401], 403: STANDARD_ERROR_RESPONSES[403], 422: STANDARD_ERROR_RESPONSES[422]},
+)
 def update_my_brand(
     payload: BrandProfileUpdate,
     user: User = Depends(require_role("brand")),
@@ -46,7 +64,12 @@ def update_my_brand(
     return serialize_user(user)
 
 
-@router.get("/brands/{brand_id}")
+@router.get(
+    "/brands/{brand_id}",
+    response_model=BrandProfileOut,
+    summary="Get public brand profile details",
+    responses={404: STANDARD_ERROR_RESPONSES[404]},
+)
 def get_brand_detail(brand_id: int, db: Session = Depends(get_db)):
     bp = db.query(BrandProfile).filter((BrandProfile.user_id == brand_id) | (BrandProfile.id == brand_id)).first()
     if not bp:
@@ -54,12 +77,22 @@ def get_brand_detail(brand_id: int, db: Session = Depends(get_db)):
     return serialize_brand_profile(bp, include_contact=False)
 
 
-@router.get("/creators/me")
+@router.get(
+    "/creators/me",
+    response_model=UserResponse,
+    summary="Get authenticated creator profile",
+    responses={401: STANDARD_ERROR_RESPONSES[401], 403: STANDARD_ERROR_RESPONSES[403]},
+)
 def get_my_creator(user: User = Depends(require_role("creator"))):
     return serialize_user(user)
 
 
-@router.put("/creators/me")
+@router.put(
+    "/creators/me",
+    response_model=UserResponse,
+    summary="Update authenticated creator profile & portfolio",
+    responses={401: STANDARD_ERROR_RESPONSES[401], 403: STANDARD_ERROR_RESPONSES[403], 422: STANDARD_ERROR_RESPONSES[422]},
+)
 def update_my_creator(
     payload: CreatorProfileUpdate,
     user: User = Depends(require_role("creator")),
@@ -95,7 +128,12 @@ def update_my_creator(
     return serialize_user(user)
 
 
-@router.get("/creators")
+@router.get(
+    "/creators",
+    response_model=CreatorListResponse,
+    summary="Search, filter, sort, and paginate creator directory",
+    description="Supports search query, city, state, niche, platform, follower/view/engagement/budget filters, sorting, and optional deterministic match scoring against a campaign.",
+)
 def list_creators(
     q: str = "",
     city: str = "",
@@ -190,7 +228,12 @@ def list_creators(
     return {"items": paged, "total": total, "page": page, "page_size": page_size}
 
 
-@router.get("/creators/{creator_id}")
+@router.get(
+    "/creators/{creator_id}",
+    response_model=CreatorProfileOut,
+    summary="Get public creator profile detail",
+    responses={404: STANDARD_ERROR_RESPONSES[404]},
+)
 def get_creator_detail(
     creator_id: int,
     campaign_id: int | None = None,
