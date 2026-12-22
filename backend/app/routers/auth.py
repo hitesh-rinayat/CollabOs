@@ -27,7 +27,6 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/register")
 def register(payload: RegisterRequest, response: Response, request: Request, db: Session = Depends(get_db)):
-    print(f"DEBUG: Register request received: {payload}")
     rate_limit(request, "register", 20)
     email_norm = payload.email.lower()
     if db.query(User).filter(User.email == email_norm).first():

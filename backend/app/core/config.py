@@ -12,7 +12,7 @@ class Settings:
         self.APP_ENV: str = os.getenv("APP_ENV", "development")
         self.DATABASE_URL: str = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/collabos")
         self.SECRET_KEY: str = os.getenv("SECRET_KEY") or secrets.token_urlsafe(48)
-        self.ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "720"))
+        self.ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
         raw_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
         self.CORS_ORIGINS: list[str] = [o.strip() for o in raw_origins.split(",") if o.strip()]
         self.ENABLE_DEMO_ACCOUNTS: bool = os.getenv("ENABLE_DEMO_ACCOUNTS", "true").lower() == "true"

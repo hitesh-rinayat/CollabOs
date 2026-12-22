@@ -25,6 +25,7 @@ This README is both the project documentation **and the build contract for the A
 ### 0.2 Definition of done
 
 The project is done only when:
+
 - The 27-step Final Acceptance Test (Section 19) passes end to end, with data persisting across refresh and logout/login.
 - Every button, form, filter and navigation link works.
 - Role permissions are enforced on the **backend**.
@@ -37,26 +38,26 @@ The project is done only when:
 
 These are mandatory and override any convenience.
 
-| # | Rule |
-|---|------|
-| 1 | Every visible button performs a real action. No decorative buttons. |
-| 2 | Every form validates input (client **and** server). |
-| 3 | Every major action writes to the database. |
-| 4 | Navigation works. No dead ends. |
-| 5 | Protected routes require authentication. |
-| 6 | Role permissions (Brand vs Creator) are enforced in the **backend**, not just hidden in the UI. |
-| 7 | Empty, loading and error states are designed properly. |
-| 8 | Search, filters, sorting and pagination run against real stored data. |
-| 9 | All seeded data is clearly labelled **SAMPLE DATA**. |
-| 10 | **No fake integrations.** Do not claim Instagram, YouTube, WhatsApp, email or payment gateways are connected. |
-| 11 | **No fabricated analytics.** Metrics are manually reported (or demo-labelled). |
-| 12 | **No scraping** of Instagram or YouTube. |
-| 13 | **No "Verified" badge** unless verification actually happened (no verification flow = no verified badges; show "Self-reported"). |
-| 14 | **Payment tracker only.** Never claim money was transferred. |
-| 15 | **No API keys in frontend code.** All AI calls go through the backend. |
-| 16 | AI without a key runs in a clearly labelled **Demo Mode**, never pretending to be a live model. |
-| 17 | Do not store important data only in `localStorage` (only theme, sidebar state, temp UI state). |
-| 18 | Do not auto-approve content. Approval is always an explicit brand action. |
+| #   | Rule                                                                                                                             |
+| --- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Every visible button performs a real action. No decorative buttons.                                                              |
+| 2   | Every form validates input (client **and** server).                                                                              |
+| 3   | Every major action writes to the database.                                                                                       |
+| 4   | Navigation works. No dead ends.                                                                                                  |
+| 5   | Protected routes require authentication.                                                                                         |
+| 6   | Role permissions (Brand vs Creator) are enforced in the **backend**, not just hidden in the UI.                                  |
+| 7   | Empty, loading and error states are designed properly.                                                                           |
+| 8   | Search, filters, sorting and pagination run against real stored data.                                                            |
+| 9   | All seeded data is clearly labelled **SAMPLE DATA**.                                                                             |
+| 10  | **No fake integrations.** Do not claim Instagram, YouTube, WhatsApp, email or payment gateways are connected.                    |
+| 11  | **No fabricated analytics.** Metrics are manually reported (or demo-labelled).                                                   |
+| 12  | **No scraping** of Instagram or YouTube.                                                                                         |
+| 13  | **No "Verified" badge** unless verification actually happened (no verification flow = no verified badges; show "Self-reported"). |
+| 14  | **Payment tracker only.** Never claim money was transferred.                                                                     |
+| 15  | **No API keys in frontend code.** All AI calls go through the backend.                                                           |
+| 16  | AI without a key runs in a clearly labelled **Demo Mode**, never pretending to be a live model.                                  |
+| 17  | Do not store important data only in `localStorage` (only theme, sidebar state, temp UI state).                                   |
+| 18  | Do not auto-approve content. Approval is always an explicit brand action.                                                        |
 
 ---
 
@@ -76,30 +77,31 @@ CollabOS AI is a **two-sided creator–brand collaboration management platform**
 **Creators:** hard to find genuine opportunities, unclear requirements, unclear compensation, missed deadlines, poor communication, delayed payment tracking.
 
 ### Core principle
+
 Build a **focused MVP**. Prioritise the **complete brand-to-creator workflow** over breadth. A working end-to-end collaboration beats ten half-built modules.
 
 ---
 
 ## 3. TECH STACK (DEFAULT DECISIONS)
 
-| Layer | Choice |
-|-------|--------|
-| Frontend | React 18 + TypeScript + Vite |
-| Styling | Tailwind CSS (design tokens in Section 6) |
-| Routing | React Router v6 |
-| Server state | TanStack Query (React Query) |
-| Forms | React Hook Form + Zod |
-| Charts | Recharts |
-| Icons | lucide-react |
-| Flowchart | Mermaid (rendered in "How CollabOS Works") or React Flow |
-| Backend | Python 3.11+ FastAPI |
-| ORM | SQLAlchemy 2.x |
-| Migrations | Alembic |
-| Validation | Pydantic v2 |
-| Database | SQLite (dev) with a clean path to PostgreSQL (use `DATABASE_URL`, avoid SQLite-only features) |
-| Auth | JWT (access token) in httpOnly cookie **or** Authorization header; bcrypt/argon2 password hashing |
-| AI | Provider abstraction in backend (Anthropic/OpenAI-compatible) + Demo Mode fallback |
-| Testing | pytest + httpx (backend), Vitest + React Testing Library (frontend), Playwright (E2E, optional but recommended) |
+| Layer        | Choice                                                                                                          |
+| ------------ | --------------------------------------------------------------------------------------------------------------- |
+| Frontend     | React 18 + TypeScript + Vite                                                                                    |
+| Styling      | Tailwind CSS (design tokens in Section 6)                                                                       |
+| Routing      | React Router v6                                                                                                 |
+| Server state | TanStack Query (React Query)                                                                                    |
+| Forms        | React Hook Form + Zod                                                                                           |
+| Charts       | Recharts                                                                                                        |
+| Icons        | lucide-react                                                                                                    |
+| Flowchart    | Mermaid (rendered in "How CollabOS Works") or React Flow                                                        |
+| Backend      | Python 3.11+ FastAPI                                                                                            |
+| ORM          | SQLAlchemy 2.x                                                                                                  |
+| Migrations   | Alembic                                                                                                         |
+| Validation   | Pydantic v2                                                                                                     |
+| Database     | SQLite (dev) with a clean path to PostgreSQL (use `DATABASE_URL`, avoid SQLite-only features)                   |
+| Auth         | JWT (access token) in httpOnly cookie **or** Authorization header; bcrypt/argon2 password hashing               |
+| AI           | Provider abstraction in backend (Anthropic/OpenAI-compatible) + Demo Mode fallback                              |
+| Testing      | pytest + httpx (backend), Vitest + React Testing Library (frontend), Playwright (E2E, optional but recommended) |
 
 If the environment lacks something, choose the closest maintainable alternative and record the decision in `DEVELOPMENT_STATUS.md`.
 
@@ -155,9 +157,11 @@ collabos-ai/
 ## 5. SETUP AND RUN (the agent must make these work and keep them accurate)
 
 ### Prerequisites
+
 Node 18+, Python 3.11+, npm.
 
 ### Backend
+
 ```bash
 cd backend
 python -m venv .venv
@@ -170,6 +174,7 @@ uvicorn app.main:app --reload --port 8000
 ```
 
 ### Frontend
+
 ```bash
 cd frontend
 npm install
@@ -180,6 +185,7 @@ npm run dev                        # http://localhost:5173
 ### Environment variables
 
 `backend/.env.example`
+
 ```
 APP_ENV=development
 DATABASE_URL=sqlite:///./collabos.db
@@ -196,6 +202,7 @@ UPLOAD_DIR=./uploads
 ```
 
 `frontend/.env.example`
+
 ```
 VITE_API_BASE_URL=http://localhost:8000/api
 ```
@@ -210,22 +217,23 @@ Interactive API docs must be reachable at `http://localhost:8000/docs`.
 
 ### Tokens
 
-| Token | Value |
-|-------|-------|
-| `bg-base` (midnight navy) | `#080B16` |
-| `surface` (dark surface) | `#11172A` |
-| `primary` (violet) | `#7657FF` |
+| Token                            | Value     |
+| -------------------------------- | --------- |
+| `bg-base` (midnight navy)        | `#080B16` |
+| `surface` (dark surface)         | `#11172A` |
+| `primary` (violet)               | `#7657FF` |
 | `primary-glow` (electric purple) | `#9B6DFF` |
-| `accent` (cyan) | `#35C8E8` |
-| `text` (soft white) | `#F5F6FC` |
-| `muted` (grey) | `#9299AE` |
-| `success` (green) | `#35C98A` |
-| `warning` | `#F5B544` |
-| `danger` | `#F0586B` |
+| `accent` (cyan)                  | `#35C8E8` |
+| `text` (soft white)              | `#F5F6FC` |
+| `muted` (grey)                   | `#9299AE` |
+| `success` (green)                | `#35C98A` |
+| `warning`                        | `#F5B544` |
+| `danger`                         | `#F0586B` |
 
 Define these in `tailwind.config.ts` and CSS variables. Do not scatter hex codes in components.
 
 ### Style rules
+
 - Font: **Plus Jakarta Sans** (fallback Inter, system-ui).
 - Gradients (violet → electric purple, occasional cyan accent) used **sparingly**: hero, primary buttons, key highlights.
 - Glassmorphism **selectively** (floating hero cards, modals, top bar), `backdrop-blur` with subtle 1px borders (`white/10`).
@@ -234,15 +242,19 @@ Define these in `tailwind.config.ts` and CSS variables. Do not scatter hex codes
 - Professional icons only (lucide-react), no emoji as icons.
 
 ### Avoid
+
 Excess gradients, too many bright colours, crowded dashboards, giant empty spaces, random decoration, pointless animation, generic AI layouts.
 
 ### Accessibility
+
 Colour contrast AA on body text, visible focus rings, keyboard-navigable menus/modals, `aria-label` on icon buttons, respect `prefers-reduced-motion`.
 
 ### Responsive
+
 Desktop, laptop, tablet, mobile. On mobile: collapsible sidebar (drawer) or bottom navigation, stacked cards, tappable 44px buttons, usable forms, **no horizontal overflow**, optimised images. Test at 360, 768, 1024, 1440 px.
 
 ### Shared UI kit (build once, reuse)
+
 `Button`, `Input`, `Select`, `MultiSelect`, `Textarea`, `Modal`, `Drawer`, `Tabs`, `Badge`, `StatusPill`, `Card`, `KpiCard`, `DataTable`, `Pagination`, `Stepper`, `ProgressTracker`, `EmptyState`, `Skeleton`, `Toast`, `ConfirmDialog`, `NotificationBell`, `ImageWithFallback`, `ChartCard`, `SampleDataBadge`, `SelfReportedBadge`.
 
 ---
@@ -252,6 +264,7 @@ Desktop, laptop, tablet, mobile. On mobile: collapsible sidebar (drawer) or bott
 The app must contain **real visual assets**. Not text and empty rectangles.
 
 ### Where images are required
+
 1. **Landing hero:** creator filming content / collaboration atmosphere / modern content studio.
 2. **Creator discovery:** portraits, food, fashion, fitness, travel, lifestyle content.
 3. **Brand categories:** cafes & restaurants, clothing stores, fitness studios, hotels & travel, beauty & salons.
@@ -259,6 +272,7 @@ The app must contain **real visual assets**. Not text and empty rectangles.
 5. **Empty states:** elegant inline SVG illustrations (no campaigns, no applications, no collaborations, no notifications, no messages).
 
 ### Implementation rules
+
 - **Centralise** every image reference in `frontend/src/config/images.ts` (keyed by purpose, e.g. `hero.main`, `category.cafe`, `creator.food[0]`, `campaign.fashion[0]`) so they can be swapped later.
 - Preferred source order:
   1. Download licensed images (Unsplash/Pexels licence) into `frontend/public/images/` and reference them locally (most reliable).
@@ -272,6 +286,7 @@ The app must contain **real visual assets**. Not text and empty rectangles.
 - Images must be relevant. No random unrelated photos (a food creator gets food/cafe imagery, a gym campaign gets fitness imagery).
 
 ### Image QA gate
+
 `python scripts/check_images.py` must report **0 failures** before Phase 5 is marked complete.
 
 ---
@@ -279,22 +294,26 @@ The app must contain **real visual assets**. Not text and empty rectangles.
 ## 8. APPLICATION AREAS AND ROUTES
 
 ### 8.1 Public
-| Route | Page |
-|-------|------|
-| `/` | Landing page |
-| `/how-it-works` | Flowchart + lifecycle explanation |
-| `/explore/creators` | Public creator directory (limited view; contact/invite needs login) |
-| `/explore/campaigns` | Public campaign listing (apply needs creator login) |
-| `/login`, `/register` | Auth (with account-type selection) |
-| `/for-brands`, `/for-creators` | Benefit pages (may be landing anchors) |
+
+| Route                          | Page                                                                |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `/`                            | Landing page                                                        |
+| `/how-it-works`                | Flowchart + lifecycle explanation                                   |
+| `/explore/creators`            | Public creator directory (limited view; contact/invite needs login) |
+| `/explore/campaigns`           | Public campaign listing (apply needs creator login)                 |
+| `/login`, `/register`          | Auth (with account-type selection)                                  |
+| `/for-brands`, `/for-creators` | Benefit pages (may be landing anchors)                              |
 
 ### 8.2 Brand (`/brand/*`)
+
 `overview`, `creators` (discover), `creators/:id`, `campaigns`, `campaigns/new`, `campaigns/:id`, `campaigns/:id/edit`, `applications`, `collaborations`, `collaborations/:id` (workspace), `messages`, `analytics`, `payments`, `ai-assistant`, `shortlist`, `notifications`, `settings`.
 
 ### 8.3 Creator (`/creator/*`)
+
 `overview`, `campaigns` (discover), `campaigns/:id`, `applications`, `invitations`, `collaborations`, `collaborations/:id` (workspace), `submissions`, `earnings`, `analytics`, `studio` (AI Creator Studio), `video-analyzer`, `portfolio`, `notifications`, `settings`.
 
 ### 8.4 Route guards
+
 - Unauthenticated → redirect to `/login` with return URL.
 - Brand user opening `/creator/*` → redirect to `/brand/overview` (and the API returns 403).
 - Creator user opening `/brand/*` → redirect to `/creator/overview` (and the API returns 403).
@@ -307,6 +326,7 @@ The app must contain **real visual assets**. Not text and empty rectangles.
 **Nav:** CollabOS AI logo · Explore Creators · Discover Campaigns · How It Works · For Brands · For Creators · Sign In · Get Started.
 
 **Hero (split layout):**
+
 - Headline: **"Your Next Great Collaboration Starts Here."**
 - Subheading: **"Discover creators, launch campaigns, manage collaborations and measure results — all in one intelligent platform."**
 - Primary CTA **"Find Creators"** → `/explore/creators` (or brand register).
@@ -322,6 +342,7 @@ Featured campaigns/creators pull from the API (sample data labelled "Demo data")
 ## 10. AUTHENTICATION AND ONBOARDING
 
 ### Features
+
 Register, login, logout, password hashing, JWT session, protected routes, validation, friendly errors, profile persistence, role-based authorization.
 
 ### Registration (account type chosen first: Brand | Creator)
@@ -333,11 +354,13 @@ Register, login, logout, password hashing, JWT session, protected routes, valida
 **Creator:** creator name, main niche, city, Instagram URL, YouTube URL, follower count, average views, engagement rate, content language(s), collaboration preferences, audience information (age/gender/top city, optional), portfolio links, starting budget (optional), bio.
 
 ### Verification honesty
+
 - Every creator stat is stored with `source = "self_reported"`.
 - Show a **"Self-reported"** badge next to followers/views/engagement.
 - `is_verified` defaults to `false` and is only set by a real verification process. No verification process exists in the MVP, so no one is shown as verified. Document "Verification: not implemented."
 
 ### Security checklist
+
 - argon2/bcrypt hashing; never return password hashes.
 - Rate-limit login (simple in-memory limiter acceptable).
 - Email uniqueness (case-insensitive).
@@ -391,6 +414,7 @@ Use SQLAlchemy with proper FKs, indexes, constraints and Alembic migrations. Eve
 **reference_materials** — collaboration_id, title, url, added_by.
 
 ### Relationship notes
+
 - One user ↔ one profile (brand or creator).
 - Campaign → many applications → at most one collaboration per accepted application.
 - Collaboration → many deliverables, submissions (versioned), payment records, metrics, messages.
@@ -408,24 +432,25 @@ Applied → Shortlisted → Negotiating → Accepted → In Production
 
 ### Allowed transitions
 
-| From | To | Allowed actor | Condition |
-|------|----|---------------|-----------|
-| Applied | Shortlisted | Brand | owns campaign |
-| Applied / Shortlisted / Negotiating | Rejected | Brand | reason required |
-| Applied / Shortlisted | Negotiating | Brand or Creator | proposal sent |
-| Applied / Shortlisted / Negotiating | Accepted | Brand | terms (amount, deliverables) set; **creates the collaboration workspace** |
-| Any pre-accepted | Withdrawn | Creator | before acceptance |
-| Accepted | In Production | Brand or Creator | both can see agreed terms |
-| In Production / Revision Requested | Submitted | Creator | content URL or file present; version increments |
-| Submitted | Revision Requested | Brand | feedback required |
-| Submitted | Approved | Brand | explicit action only |
-| Submitted | Rejected submission | Brand | reason required (creator may resubmit) |
-| Approved | Published | Creator or Brand | publication URL recorded |
-| Published | Completed | Brand | payment status is **Fully Paid**, or the brand explicitly confirms completion with a recorded note; at least one metrics entry recommended (warn if missing) |
+| From                                | To                  | Allowed actor    | Condition                                                                                                                                                    |
+| ----------------------------------- | ------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Applied                             | Shortlisted         | Brand            | owns campaign                                                                                                                                                |
+| Applied / Shortlisted / Negotiating | Rejected            | Brand            | reason required                                                                                                                                              |
+| Applied / Shortlisted               | Negotiating         | Brand or Creator | proposal sent                                                                                                                                                |
+| Applied / Shortlisted / Negotiating | Accepted            | Brand            | terms (amount, deliverables) set; **creates the collaboration workspace**                                                                                    |
+| Any pre-accepted                    | Withdrawn           | Creator          | before acceptance                                                                                                                                            |
+| Accepted                            | In Production       | Brand or Creator | both can see agreed terms                                                                                                                                    |
+| In Production / Revision Requested  | Submitted           | Creator          | content URL or file present; version increments                                                                                                              |
+| Submitted                           | Revision Requested  | Brand            | feedback required                                                                                                                                            |
+| Submitted                           | Approved            | Brand            | explicit action only                                                                                                                                         |
+| Submitted                           | Rejected submission | Brand            | reason required (creator may resubmit)                                                                                                                       |
+| Approved                            | Published           | Creator or Brand | publication URL recorded                                                                                                                                     |
+| Published                           | Completed           | Brand            | payment status is **Fully Paid**, or the brand explicitly confirms completion with a recorded note; at least one metrics entry recommended (warn if missing) |
 
 Any invalid transition returns `409 Conflict` with a clear message. Every transition writes an `activity_logs` row and triggers notifications.
 
 ### Visual progress tracker
+
 A horizontal stepper (vertical on mobile) showing all stages, current stage highlighted, completed stages checked, revision loop indicated. Both parties see **the same status** from the same record.
 
 ---
@@ -433,6 +458,7 @@ A horizontal stepper (vertical on mobile) showing all stages, current stage high
 ## 13. FEATURE SPECIFICATIONS
 
 ### 13.1 Brand dashboard
+
 - Welcome: "Welcome back, {Business Name}".
 - KPI cards (animated counters): Active Campaigns, Total Applications, Shortlisted Creators, Active Collaborations, Pending Approvals, Completed Collaborations, Total Campaign Spend.
 - Campaign performance: views, engagement, creator participation, status (from recorded metrics only; show "No data recorded yet" when empty).
@@ -440,6 +466,7 @@ A horizontal stepper (vertical on mobile) showing all stages, current stage high
 - Quick actions: Create Campaign, Find Creators, View Applications, Manage Collaborations. All navigate to working pages.
 
 ### 13.2 Creator dashboard
+
 - Welcome message.
 - Cards: Active Collaborations, Pending Applications, New Invitations, Upcoming Deadlines, Total Earnings, Pending Payments, Recommended Campaigns (matching score).
 - Recent activity.
@@ -447,6 +474,7 @@ A horizontal stepper (vertical on mobile) showing all stages, current stage high
 - "Earnings" = sum of payment records marked paid (tracked, not processed).
 
 ### 13.3 Campaign creation (multi-step, validated per step, draft-saveable)
+
 1. **Information:** title, brand name (prefilled), product/service, description, industry, objective, target audience.
 2. **Creator requirements:** preferred niche, city, platform, min/max followers, language, min engagement rate.
 3. **Deliverables:** multi-select — Instagram Reel, Instagram Story, Instagram Post, YouTube Short, YouTube Video, Other (with quantity).
@@ -457,6 +485,7 @@ A horizontal stepper (vertical on mobile) showing all stages, current stage high
 After publishing: stored in DB, visible in marketplace, matching creators get a notification/recommendation. Brand can **edit** (with restrictions once collaborations exist) or **close** a campaign. Provide the **"Generate with AI"** button in step 1 (AI Brief Assistant, Section 15).
 
 ### 13.4 Creator discovery (brand side)
+
 - Profile cards: avatar, name, niche, city, platforms, followers, avg views, engagement rate (each with Self-reported badge), languages, starting budget, portfolio preview.
 - Filters: city, state, category, platform, follower range, avg views range, engagement range, budget, language.
 - Search (name/niche/city), sorting (followers, engagement, views, budget, best match), pagination (server-side).
@@ -464,20 +493,22 @@ After publishing: stored in DB, visible in marketplace, matching creators get a 
 - When a campaign is selected, show the **match score** per creator.
 
 ### 13.5 Matching engine (transparent, deterministic)
+
 Implement in `services/matching.py`. **No arbitrary or LLM-generated scores.**
 
-| Factor | Weight | Logic |
-|--------|--------|-------|
-| Niche compatibility | 25 | exact = 100%, related niche map = 60%, else 0% |
-| Location | 20 | same city 100%, same state 60%, else 20% (or 100% if campaign is "remote/any") |
-| Platform | 10 | creator has required platform = 100%, else 0% |
-| Follower range | 10 | inside [min,max] = 100%; scaled falloff outside |
-| Engagement rate | 10 | ≥ min = 100%; scaled below; no min set = full |
-| Budget compatibility | 15 | creator starting budget ≤ campaign max = 100%; scaled above; unknown = excluded |
-| Language | 5 | overlap = 100% else 0% |
-| Previous performance | 5 | avg engagement from recorded metrics on past collaborations; excluded if none |
+| Factor               | Weight | Logic                                                                           |
+| -------------------- | ------ | ------------------------------------------------------------------------------- |
+| Niche compatibility  | 25     | exact = 100%, related niche map = 60%, else 0%                                  |
+| Location             | 20     | same city 100%, same state 60%, else 20% (or 100% if campaign is "remote/any")  |
+| Platform             | 10     | creator has required platform = 100%, else 0%                                   |
+| Follower range       | 10     | inside [min,max] = 100%; scaled falloff outside                                 |
+| Engagement rate      | 10     | ≥ min = 100%; scaled below; no min set = full                                   |
+| Budget compatibility | 15     | creator starting budget ≤ campaign max = 100%; scaled above; unknown = excluded |
+| Language             | 5      | overlap = 100% else 0%                                                          |
+| Previous performance | 5      | avg engagement from recorded metrics on past collaborations; excluded if none   |
 
 **Rules:**
+
 - If a factor lacks data (e.g., no budget given), **exclude it and re-normalise** the remaining weights, and list it under "Missing information".
 - Output per creator: `score` (0–100, integer), `reasons[]` (met criteria with actual values), `missing_requirements[]` (e.g., "Below minimum followers: 2,100 vs 5,000"), `concerns[]` (e.g., "Stats are self-reported", "No past collaboration data").
 - UI: "92% Campaign Match" badge, expandable breakdown showing every factor's contribution.
@@ -485,6 +516,7 @@ Implement in `services/matching.py`. **No arbitrary or LLM-generated scores.**
 - The same engine powers: creator recommendations for brands, campaign recommendations for creators (reverse direction), and the AI Matching Assistant.
 
 ### 13.6 Campaign marketplace (creator side)
+
 - Cards: cover image, brand name, title, industry, location, platform, deliverables, compensation, deadline, application status badge (if applied), match score.
 - Filters/search/sort/pagination from real data.
 - Detail page: full brief, brand profile, deliverables, compensation, timeline, **Apply** button.
@@ -492,12 +524,15 @@ Implement in `services/matching.py`. **No arbitrary or LLM-generated scores.**
 - Backend rejects duplicate application (409) and applications after deadline or on closed campaigns.
 
 ### 13.7 Applications and negotiation
+
 **Creator submits:** proposed price, content concept, deliverables, expected timeline, portfolio links.
 **Brand can:** view applicants (with match score), open profile, shortlist, reject (with reason), invite, accept.
 **Negotiation panel:** threaded proposal/counter-proposal history (amount + terms + message), each stored in `proposals`. Either party can propose, counter, accept, or decline. Accepting a proposal sets the agreed terms and enables Accept → creates the collaboration.
 
 ### 13.8 Collaboration workspace (central feature)
+
 Tabs/sections on `/…/collaborations/:id`:
+
 1. **Overview:** brand info, creator info, campaign brief, agreed compensation, status tracker.
 2. **Deliverables & deadlines:** list with due dates and statuses.
 3. **Reference materials:** brand adds links/notes.
@@ -512,6 +547,7 @@ Tabs/sections on `/…/collaborations/:id`:
 Both parties see the same data; each sees only the actions their role allows.
 
 ### 13.9 Payment tracker (tracking only)
+
 - Fields: agreed amount, advance amount, remaining amount, due date, status, transaction reference (optional text), invoice status, payment history list.
 - Statuses: **Not Started · Advance Paid · Partially Paid · Fully Paid · Overdue** (Overdue is computed: due date passed and balance > 0).
 - Who can do what: brand records payments made; creator can confirm receipt/acknowledge and update invoice status. Both see history.
@@ -520,20 +556,23 @@ Both parties see the same data; each sees only the actions their role allows.
 - Computed: outstanding balance = agreed − sum(paid).
 
 ### 13.10 Analytics
+
 **Brand:** total expenditure (from recorded payments), creators collaborated with, total reported views/reach/engagement, average engagement rate, cost per engagement (spend ÷ total engagement), campaign-wise table.
 **Creator:** total collaborations, total earnings, pending payments, average campaign performance, views/likes/comments/shares/saves.
 
 **Charts (Recharts):** line (views/engagement over time), bar (campaign comparison), donut (compensation or status mix). Date-range and campaign filters.
 
-**Labelling:** every metric shows its source badge: *Manually reported by creator*, *Entered by brand*, or *Demo data*. Include a note: "Social platform APIs are not connected. All metrics are manually reported." Engagement rate = (likes + comments + shares + saves) ÷ views (or reach, state the formula in a tooltip).
+**Labelling:** every metric shows its source badge: _Manually reported by creator_, _Entered by brand_, or _Demo data_. Include a note: "Social platform APIs are not connected. All metrics are manually reported." Engagement rate = (likes + comments + shares + saves) ÷ views (or reach, state the formula in a tooltip).
 
 ### 13.11 Notifications
+
 In-app only. Bell icon with unread count, dropdown for latest, full history page, mark one/all as read. Events:
 new application · invitation received · application accepted/rejected · negotiation update · new submission · revision requested · content approved · upcoming deadline (48h) · payment status change · payment overdue.
 
 Email/WhatsApp are **future integrations**. Show them as "Coming soon (not connected)" in Settings; do not fake toggles that do nothing (disable with explanatory text).
 
 ### 13.12 Settings
+
 Profile edit, password change, account type shown read-only, notification preferences (in-app only), theme/sidebar preference (localStorage OK), sample-data indicator, logout.
 
 ---
@@ -541,9 +580,17 @@ Profile edit, password change, account type shown read-only, notification prefer
 ## 14. API DESIGN
 
 Base path `/api`. JSON. Consistent error shape:
+
 ```json
-{ "error": { "code": "CONFLICT", "message": "You have already applied to this campaign.", "fields": {} } }
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "You have already applied to this campaign.",
+    "fields": {}
+  }
+}
 ```
+
 Pagination: `?page=1&page_size=12` → `{ items, total, page, page_size }`.
 
 ### Endpoint groups (agent must implement all)
@@ -588,27 +635,30 @@ Pagination: `?page=1&page_size=12` → `{ items, total, page, page_size }`.
 
 ### Authorization matrix (enforce server-side, test it)
 
-| Action | Brand | Creator |
-|--------|:-----:|:-------:|
-| Create/edit/close campaign | Own only | ❌ 403 |
-| Apply to campaign | ❌ 403 | ✅ |
-| Shortlist/reject/accept applicant | Own campaign | ❌ 403 |
-| Submit content | ❌ 403 | Own collaboration |
-| Approve/request revision | Own collaboration | ❌ 403 |
-| Record payment made | Own collaboration | ❌ (can acknowledge receipt) |
-| Record metrics | ✅ (labelled brand-entered) | ✅ (labelled creator-reported) |
-| View a collaboration | Participant only | Participant only |
+| Action                            |            Brand            |            Creator             |
+| --------------------------------- | :-------------------------: | :----------------------------: |
+| Create/edit/close campaign        |          Own only           |             ❌ 403             |
+| Apply to campaign                 |           ❌ 403            |               ✅               |
+| Shortlist/reject/accept applicant |        Own campaign         |             ❌ 403             |
+| Submit content                    |           ❌ 403            |       Own collaboration        |
+| Approve/request revision          |      Own collaboration      |             ❌ 403             |
+| Record payment made               |      Own collaboration      |  ❌ (can acknowledge receipt)  |
+| Record metrics                    | ✅ (labelled brand-entered) | ✅ (labelled creator-reported) |
+| View a collaboration              |      Participant only       |        Participant only        |
 
 ---
 
 ## 15. AI FEATURES
 
 ### 15.1 Architecture
+
 `services/ai/` with a provider interface:
+
 ```python
 class AIProvider(Protocol):
     def generate(self, system: str, prompt: str, json_schema: dict | None) -> AIResult: ...
 ```
+
 Implementations: `AnthropicProvider`, `OpenAIProvider`, `DemoProvider`.
 
 - Provider chosen by `AI_PROVIDER` + key presence. Missing key → `DemoProvider`.
@@ -618,28 +668,34 @@ Implementations: `AnthropicProvider`, `OpenAIProvider`, `DemoProvider`.
 - Structured outputs validated with Pydantic before returning.
 
 ### 15.2 AI Campaign Brief Assistant
+
 Input: business category, objective, target audience, budget, preferred deliverables (+ rough free text).
 Output: title, description, creator requirements, deliverable recommendations, suggested timeline, brief improvement suggestions.
 UX: result fills the campaign form; brand can **edit and save**. Nothing is auto-published.
 
 ### 15.3 AI Creator Matching Assistant
-Natural language query, e.g. *"Find food creators in Nagpur who make restaurant review videos and fit my campaign budget."*
+
+Natural language query, e.g. _"Find food creators in Nagpur who make restaurant review videos and fit my campaign budget."_
 Flow: parse intent → structured filters (LLM in live mode; rule-based parser in demo mode) → **query the real database** → rank with the matching engine → return creators with explanations. Never invent creators. If none match, say so and suggest relaxing filters.
 
 ### 15.4 AI Creator Studio (Hindi + English)
+
 Tools: hook generator, caption generator, hashtag recommendations, short-form script generator, CTA generator, content idea generator, content repurposing, brand collaboration pitch generator.
 Selectors: platform (Instagram Reels, YouTube Shorts, YouTube videos, LinkedIn, other), niche, tone, language (Hindi/English/Hinglish), target audience.
 Copy-to-clipboard and "save to my notes" are optional. **Do not promise virality**; include a small note: "Suggestions only; results vary."
 
 ### 15.5 AI Campaign Insights
+
 Computed from **actual recorded data** (SQL aggregations first, LLM only to phrase them): which campaigns get more applications, creators with higher reported engagement, pending approvals, upcoming deadlines, spend trends. If data is insufficient, state that. **No invented statistics.**
 
 ### 15.6 AI Business Assistant (chat)
+
 - Brand questions: best-matching creators, campaigns pending approval, campaign expenditure, collaboration with best engagement.
 - Creator questions: campaigns matching my niche, pending payments, active collaborations, help writing a proposal.
 - Implementation: **tool/function-calling over safe, read-only, role-scoped query functions** (e.g., `get_pending_approvals(user)`, `get_spend_summary(user)`). The assistant answers only from returned data and says "I don't have that information" otherwise. Users can never access another user's data through the assistant. Demo mode: keyword-intent router calling the same functions.
 
 ### 15.7 AI Video Analyzer (Phase 6, optional but specified)
+
 - Upload UI (mp4/mov/webm, size limit, validation, progress).
 - **Real analysis only.** If a multimodal/video-capable model is configured, extract frames (ffmpeg) and audio, and send to the model to evaluate: opening hook, first 3 seconds, storytelling, pacing, audio clarity, visual engagement, CTA effectiveness. Output: report, alternative hooks, editing suggestions, improvement recommendations.
 - If ffmpeg or a video-capable model is unavailable: show an honest message ("Video analysis requires a video-capable AI model and ffmpeg, which are not configured.") and offer the **script/metadata-based analysis** (user pastes script or description) clearly labelled as text-only analysis. Never fabricate a video report.
@@ -651,18 +707,19 @@ Computed from **actual recorded data** (SQL aggregations first, LLM only to phra
 Script: `python -m app.db.seed`. Idempotent (safe to rerun; optionally `--reset`).
 All seeded rows: `is_sample = true` and display a **"SAMPLE DATA"** badge in the UI. Use realistic Indian names, cities, budgets (₹).
 
-| Entity | Count | Notes |
-|--------|:-----:|-------|
-| Brands | 5 | e.g., a Nagpur cafe, a clothing store, a gym/fitness studio, a salon, a hotel/travel business (invent names; no real businesses) |
-| Creators | 12 | mix of food, fashion, fitness, travel, lifestyle, music; Nagpur, Pune, Mumbai, Nashik, Aurangabad; Hindi/Marathi/English; varied stats |
-| Campaigns | 6 | published, varied compensation types and deadlines; one closed |
-| Applications | 5 | varied statuses (applied, shortlisted, negotiating, rejected) |
-| Collaborations | 3 | at different stages: one *In Production*, one *Submitted* (revision history present), one *Published/Completed* with payments and metrics |
+| Entity         | Count | Notes                                                                                                                                     |
+| -------------- | :---: | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Brands         |   5   | e.g., a Nagpur cafe, a clothing store, a gym/fitness studio, a salon, a hotel/travel business (invent names; no real businesses)          |
+| Creators       |  12   | mix of food, fashion, fitness, travel, lifestyle, music; Nagpur, Pune, Mumbai, Nashik, Aurangabad; Hindi/Marathi/English; varied stats    |
+| Campaigns      |   6   | published, varied compensation types and deadlines; one closed                                                                            |
+| Applications   |   5   | varied statuses (applied, shortlisted, negotiating, rejected)                                                                             |
+| Collaborations |   3   | at different stages: one _In Production_, one _Submitted_ (revision history present), one _Published/Completed_ with payments and metrics |
 
 ### Demo accounts (shown on login screen only when `ENABLE_DEMO_ACCOUNTS=true`)
-| Role | Email | Password |
-|------|-------|----------|
-| Brand | `brand@demo.collabos.ai` | `Demo@12345` |
+
+| Role    | Email                      | Password     |
+| ------- | -------------------------- | ------------ |
+| Brand   | `brand@demo.collabos.ai`   | `Demo@12345` |
 | Creator | `creator@demo.collabos.ai` | `Demo@12345` |
 
 Demo accounts must be attached to seeded data so a reviewer can explore the full workflow immediately. A "Demo accounts" panel on the login page with one-click fill is encouraged.
@@ -674,11 +731,13 @@ Demo accounts must be attached to seeded data so a reviewer can explore the full
 After each phase: run everything, test, fix, update `DEVELOPMENT_STATUS.md`, commit.
 
 ### PHASE 0 — Discovery and roadmap
+
 - Inspect environment and any existing code.
 - Write a short architecture note and the roadmap into `DEVELOPMENT_STATUS.md`.
 - Decide and record the stack (default in Section 3).
 
 ### PHASE 1 — Foundation
+
 - Repo scaffolding, config, `.env.example`, lint/format.
 - DB models + first Alembic migration.
 - Auth (register/login/logout/me), role dependencies.
@@ -689,6 +748,7 @@ After each phase: run everything, test, fix, update `DEVELOPMENT_STATUS.md`, com
 - **Gate:** register + login as both roles; correct redirect; role guard returns 403 on cross-role API calls; landing page responsive; zero console errors.
 
 ### PHASE 2 — Marketplace
+
 - Campaign CRUD + multi-step creation + publish/close/edit.
 - Campaign marketplace + detail page.
 - Creator directory + filters/search/sort/pagination + profile pages + shortlist.
@@ -698,6 +758,7 @@ After each phase: run everything, test, fix, update `DEVELOPMENT_STATUS.md`, com
 - **Gate:** brand publishes a campaign → creator sees it → applies → brand sees applicant with match score. Filters work against DB. Duplicate apply blocked.
 
 ### PHASE 3 — Collaboration
+
 - Proposals/negotiation.
 - Accept → collaboration workspace creation.
 - State machine service + progress tracker.
@@ -709,6 +770,7 @@ After each phase: run everything, test, fix, update `DEVELOPMENT_STATUS.md`, com
 - **Gate:** full lifecycle works with both roles (Applied → Completed). Invalid transitions return 409. Everything persists after refresh and re-login.
 
 ### PHASE 4 — Analytics and AI
+
 - Analytics endpoints + charts (brand and creator) with source labelling.
 - AI provider abstraction + Demo Mode + status banner.
 - Brief Assistant, Matching Assistant, Creator Studio, Insights, Business Assistant.
@@ -716,6 +778,7 @@ After each phase: run everything, test, fix, update `DEVELOPMENT_STATUS.md`, com
 - **Gate:** AI works in Demo Mode with no key (clearly labelled); live mode works when a key is supplied; assistant answers only from DB; charts render with real/demo-labelled data.
 
 ### PHASE 5 — Polish and QA
+
 - Visual review of every page; spacing/alignment consistency.
 - Image audit (`check_images.py` → 0 failures), fallbacks verified.
 - Responsive pass at 360/768/1024/1440.
@@ -726,6 +789,7 @@ After each phase: run everything, test, fix, update `DEVELOPMENT_STATUS.md`, com
 - **Gate:** Section 19 passes fully.
 
 ### PHASE 6 — Optional extensions
+
 - AI Video Analyzer (Section 15.7).
 - File upload for content submissions (validate type/size, store outside web root, serve via authorized endpoint).
 - Playwright E2E automation of the acceptance test.
@@ -808,6 +872,7 @@ Run manually (and automate with Playwright if possible). Record the result in `D
 **Persistence check:** after each major step, refresh the page; at the end, log out and back in as both users. All data, statuses, history, notifications and payments must still be present.
 
 ### Additional QA checklist
+
 - [ ] Brand calling creator-only endpoints gets 403 (and vice versa), verified with automated tests.
 - [ ] Creator cannot apply twice to the same campaign.
 - [ ] Brand cannot open another brand's collaboration (403/404).
@@ -844,20 +909,31 @@ Create at Phase 0 and update after every phase. Required sections:
 
 ```markdown
 # CollabOS AI — Development Status
+
 _Last updated: YYYY-MM-DD HH:MM_
 
 ## Architecture summary
+
 ## Completed features
+
 ## Features in progress
+
 ## Features not implemented
+
 ## Known bugs
+
 ## Integration status
+
 (Instagram API: not connected · YouTube API: not connected · Email: not connected ·
- WhatsApp: not connected · Payment gateway: not implemented (tracker only) ·
- AI: Demo Mode / Live (provider))
+WhatsApp: not connected · Payment gateway: not implemented (tracker only) ·
+AI: Demo Mode / Live (provider))
+
 ## Test results (phase-by-phase, acceptance test result)
+
 ## How to run
+
 ## Demo account details
+
 ## Decisions & limitations
 ```
 
@@ -890,6 +966,7 @@ _Last updated: YYYY-MM-DD HH:MM_
 ## 24. FINAL INSTRUCTIONS TO THE AGENT
 
 Prioritise, in this order:
+
 1. Complete functionality
 2. Consistent user experience
 3. Professional visual design

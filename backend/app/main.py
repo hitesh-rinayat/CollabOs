@@ -45,8 +45,34 @@ async def conflict_exception_handler(_: Request, __: Exception):
 
 
 @app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    settings = get_settings()
+    if settings.APP_ENV == "production":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return response
+
+
+@app.middleware("http")
 async def csrf_origin_check(request: Request, call_next):
-    # CORS is handled by CORSMiddleware - this custom check is disabled
+    # Enforce CSRF protection for state-changing methods
+    if request.method in ("POST", "PUT", "DELETE", "PATCH"):
+        settings = get_settings()
+        origin = request.headers.get("origin")
+        referer = request.headers.get("referer")
+        if origin and origin not in settings.CORS_ORIGINS:
+            from app.core.errors import fail
+            fail(403, "Invalid origin for state-changing request")
+        if referer:
+            referer_host = referer.split("/")[2] if "//" in referer else referer
+            allowed_hosts = [o.replace("https://", "").replace("http://", "") for o in settings.CORS_ORIGINS]
+            if referer_host not in allowed_hosts:
+                from app.core.errors import fail
+                fail(403, "Invalid referer for state-changing request")
     return await call_next(request)
 
 
