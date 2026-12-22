@@ -83,3 +83,5 @@ INDUSTRY_TO_IMAGE_KEY = {
     "Events & Entertainment": "hero.studio",
     "Retail & Local Business": "hero.studio",
 }
+
+DEMO_ACCOUNT_PASSWORD = "Demo@12345"

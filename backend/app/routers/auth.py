@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.orm import Session
+from app.core.config import get_settings
 from app.core.constants import INDUSTRY_TO_IMAGE_KEY
 from app.core.deps import get_current_user
 from app.core.errors import fail
@@ -129,6 +130,9 @@ def login(payload: LoginRequest, response: Response, request: Request, db: Sessi
     rate_limit(request, "login", 30)
     user = db.query(User).filter(User.email == payload.email.lower()).first()
     if not user or not verify_password(user.password_hash, payload.password):
+        fail(401, "Invalid email or password")
+    settings = get_settings()
+    if user.is_sample and (settings.APP_ENV != "development" or not settings.ENABLE_DEMO_ACCOUNTS):
         fail(401, "Invalid email or password")
     if not user.is_active:
         fail(403, "Account is inactive")

@@ -1,4 +1,6 @@
+from fastapi.testclient import TestClient
 from app.models.entities import Campaign, CreatorProfile
+from app.main import app
 from app.services.matching import compute_match
 
 
@@ -112,3 +114,43 @@ def test_marketplace_apply_duplicate_and_filters(clients):
     creator_id = apps["items"][0]["creator_id"]
     assert brand.post("/api/shortlist", json={"creator_id": creator_id, "note": "Great fit"}).status_code == 200
     assert brand.get("/api/shortlist").json()["total"] == 1
+
+
+def test_saved_campaigns_and_ai_matches_cannot_access_another_brands_draft(clients):
+    brand, creator = clients
+    draft = brand.post(
+        "/api/campaigns",
+        json={
+            "title": "Private Draft Campaign",
+            "description": "A private campaign brief that must not be visible to creators.",
+            "industry": "Food & Cafe",
+            "preferred_niche": "Food",
+            "city": "Nagpur",
+            "deliverables": [{"type": "ig_reel", "quantity": 1}],
+        },
+    )
+    assert draft.status_code == 200, draft.text
+    campaign_id = draft.json()["id"]
+
+    save_response = creator.post("/api/saved-campaigns", json={"campaign_id": campaign_id})
+    assert save_response.status_code == 404
+    assert creator.get("/api/saved-campaigns").json()["items"] == []
+
+    other_brand = TestClient(app)
+    registration = other_brand.post(
+        "/api/auth/register",
+        json={
+            "email": "other_brand_qa@example.test",
+            "password": "Password123",
+            "role": "brand",
+            "full_name": "Other QA Brand",
+            "city": "Pune",
+            "state": "Maharashtra",
+        },
+    )
+    assert registration.status_code == 200, registration.text
+    match_response = other_brand.post(
+        "/api/ai/match-creators",
+        json={"query": "food creators in Nagpur", "campaign_id": campaign_id},
+    )
+    assert match_response.status_code == 404

@@ -1,5 +1,6 @@
 import os
 import secrets
+from functools import lru_cache
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -11,7 +12,13 @@ class Settings:
     def __init__(self) -> None:
         self.APP_ENV: str = os.getenv("APP_ENV", "development")
         self.DATABASE_URL: str = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/collabos")
-        self.SECRET_KEY: str = os.getenv("SECRET_KEY") or secrets.token_urlsafe(48)
+        secret_key = os.getenv("SECRET_KEY", "").strip()
+        if self.APP_ENV == "production" and (
+            len(secret_key) < 32
+            or secret_key in {"change-me", "your-secret-key-here-generate-with-openssl-rand-hex-32"}
+        ):
+            raise RuntimeError("A unique production SECRET_KEY of at least 32 characters is required.")
+        self.SECRET_KEY: str = secret_key or secrets.token_urlsafe(48)
         self.ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
         raw_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
         self.CORS_ORIGINS: list[str] = [o.strip() for o in raw_origins.split(",") if o.strip()]
@@ -28,5 +35,6 @@ class Settings:
         self.UPLOAD_DIR: Path = upload_dir
 
 
+@lru_cache(maxsize=1)
 def get_settings() -> Settings:
     return Settings()

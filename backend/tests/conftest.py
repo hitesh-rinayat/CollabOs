@@ -6,6 +6,9 @@ _tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 os.environ["DATABASE_URL"] = "sqlite:///" + (Path(_tmp.name) / "qa.db").as_posix()
 os.environ["UPLOAD_DIR"] = (Path(_tmp.name) / "uploads").as_posix()
 os.environ["AI_PROVIDER"] = "none"
+os.environ["APP_ENV"] = "development"
+os.environ["ENABLE_DEMO_ACCOUNTS"] = "true"
+os.environ["SECRET_KEY"] = "unit-test-secret-never-for-production"
 
 import pytest
 from fastapi.testclient import TestClient

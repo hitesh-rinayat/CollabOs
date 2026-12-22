@@ -1,6 +1,7 @@
 import base64
 from datetime import timedelta
 from fastapi.testclient import TestClient
+from app.core.config import get_settings
 from app.db.base import utcnow
 from app.db.seed import seed_database
 from app.db.session import SessionLocal
@@ -54,6 +55,18 @@ def test_full_collaboration_lifecycle_and_security(clients):
     acc = brand.post(f"/api/applications/{app_id}/accept", json={"advance_amount": 2000}).json()
     collab_id = acc["collaboration"]["id"]
     assert acc["collaboration"]["status"] == "accepted"
+
+    deliverable = creator.get(f"/api/collaborations/{collab_id}/deliverables").json()["items"][0]
+    creator_approval = creator.put(
+        f"/api/collaborations/{collab_id}/deliverables/{deliverable['id']}",
+        json={
+            "type": deliverable["type"],
+            "description": deliverable["description"],
+            "quantity": deliverable["quantity"],
+            "status": "approved",
+        },
+    )
+    assert creator_approval.status_code == 403
 
     # Third-party brand cannot access this collaboration (403)
     other_brand = TestClient(app)
@@ -192,3 +205,52 @@ def test_ai_demo_mode_and_seed_idempotency(db_reset):
     assist = c.post("/api/ai/assistant", json={"message": "What are my pending approvals?"}).json()
     assert assist["mode"] == "demo"
     assert "Pending approvals" in assist["reply"]
+
+
+def test_upload_limit_is_checked_before_base64_decode(clients, monkeypatch):
+    brand, creator = clients
+    campaign = brand.post(
+        "/api/campaigns",
+        json={
+            "title": "Upload Limit Test",
+            "description": "Campaign used to verify bounded upload input handling.",
+            "industry": "Food & Cafe",
+            "preferred_niche": "Food",
+            "city": "Nagpur",
+            "deliverables": [{"type": "ig_reel", "quantity": 1, "description": "Reel"}],
+            "publish_now": True,
+        },
+    ).json()
+    application = creator.post(
+        f"/api/campaigns/{campaign['id']}/apply",
+        json={
+            "proposed_price": 1000,
+            "content_concept": "A short creator concept for the upload test.",
+            "proposed_deliverables": "One reel",
+            "expected_timeline": "3 days",
+        },
+    ).json()
+    collaboration = brand.post(
+        f"/api/applications/{application['id']}/accept",
+        json={},
+    ).json()["collaboration"]
+
+    monkeypatch.setattr(get_settings(), "MAX_UPLOAD_MB", 1)
+    encoded_limit = ((1024 * 1024 + 2) // 3) * 4
+    response = creator.post(
+        f"/api/collaborations/{collaboration['id']}/submissions",
+        json={"file_name": "oversized.mp4", "file_base64": "!" * (encoded_limit + 1)},
+    )
+    assert response.status_code == 413
+    assert "exceeds maximum size" in response.json()["error"]["message"]
+
+
+def test_request_body_limit_rejects_oversized_body(monkeypatch):
+    monkeypatch.setattr(get_settings(), "MAX_UPLOAD_MB", 1)
+    client = TestClient(app)
+    response = client.post(
+        "/api/health",
+        content=b"x" * (3 * 1024 * 1024),
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == 413

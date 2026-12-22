@@ -189,7 +189,7 @@ npm run dev                        # http://localhost:5173
 ```
 APP_ENV=development
 DATABASE_URL=sqlite:///./collabos.db
-SECRET_KEY=change-me
+SECRET_KEY=
 ACCESS_TOKEN_EXPIRE_MINUTES=720
 CORS_ORIGINS=http://localhost:5173
 ENABLE_DEMO_ACCOUNTS=true
@@ -208,6 +208,13 @@ VITE_API_BASE_URL=http://localhost:8000/api
 ```
 
 Interactive API docs must be reachable at `http://localhost:8000/docs`.
+
+### Production security requirements
+
+- Set `APP_ENV=production`, a unique `SECRET_KEY` of at least 32 characters, a production database URL, and only the exact HTTPS frontend origins in `CORS_ORIGINS`.
+- Keep `ENABLE_DEMO_ACCOUNTS=false`. The sample-data seeder and sample-account login are restricted to development with demo accounts explicitly enabled.
+- Enforce TLS at the public ingress and configure its request-body limit to match the backend upload limit. The API also rejects request bodies larger than the configured base64 upload allowance plus JSON overhead.
+- Do not use the development `.env.example` values as production credentials.
 
 ---
 
@@ -715,14 +722,14 @@ All seeded rows: `is_sample = true` and display a **"SAMPLE DATA"** badge in the
 | Applications   |   5   | varied statuses (applied, shortlisted, negotiating, rejected)                                                                             |
 | Collaborations |   3   | at different stages: one _In Production_, one _Submitted_ (revision history present), one _Published/Completed_ with payments and metrics |
 
-### Demo accounts (shown on login screen only when `ENABLE_DEMO_ACCOUNTS=true`)
+### Development demo accounts (shown only outside production when `ENABLE_DEMO_ACCOUNTS=true`)
 
-| Role    | Email                      | Password     |
-| ------- | -------------------------- | ------------ |
-| Brand   | `brand@demo.collabos.ai`   | `Demo@12345` |
-| Creator | `creator@demo.collabos.ai` | `Demo@12345` |
+| Role    | Email                      |
+| ------- | -------------------------- |
+| Brand   | `brand@demo.collabos.ai`   |
+| Creator | `creator@demo.collabos.ai` |
 
-Demo accounts must be attached to seeded data so a reviewer can explore the full workflow immediately. A "Demo accounts" panel on the login page with one-click fill is encouraged.
+Demo credentials are available through the development-only health response when demo accounts are enabled; they are not included in the frontend bundle. Never seed or enable demo accounts in production.
 
 ---
 

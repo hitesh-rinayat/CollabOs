@@ -675,7 +675,7 @@ def get_saved_campaigns(user: User = Depends(require_role("creator")), db: Sessi
     items = []
     for row in rows:
         camp = db.get(Campaign, row.campaign_id)
-        if camp:
+        if camp and camp.status in ("published", "closed"):
             bp = db.query(BrandProfile).filter_by(user_id=camp.brand_id).first()
             items.append(serialize_campaign(camp, bp))
     return {"items": items, "total": len(items)}
@@ -689,6 +689,8 @@ def save_campaign(
 ):
     camp = db.get(Campaign, payload.campaign_id)
     if not camp:
+        fail(404, "Campaign not found")
+    if camp.status not in ("published", "closed"):
         fail(404, "Campaign not found")
     existing = db.query(SavedCampaign).filter_by(creator_id=user.id, campaign_id=payload.campaign_id).first()
     if not existing:

@@ -1,4 +1,5 @@
 import base64
+import binascii
 import uuid
 from pathlib import Path
 from fastapi import APIRouter, Depends
@@ -228,6 +229,8 @@ def update_deliverable(
         d.description = payload.description
         d.quantity = payload.quantity
         d.due_date = payload.due_date
+    elif payload.status == "approved":
+        fail(403, "Only the brand can approve a deliverable.")
     d.status = payload.status
     db.commit()
     return {
@@ -358,11 +361,14 @@ def submit_content(
         ext = Path(payload.file_name or "upload.bin").suffix.lower()
         if ext not in ALLOWED_UPLOAD_EXTS:
             fail(422, f"Unsupported file type '{ext}'. Allowed: {', '.join(sorted(ALLOWED_UPLOAD_EXTS))}")
+        max_bytes = settings.MAX_UPLOAD_MB * 1024 * 1024
+        max_encoded_chars = ((max_bytes + 2) // 3) * 4
+        if len(payload.file_base64) > max_encoded_chars:
+            fail(413, f"File exceeds maximum size of {settings.MAX_UPLOAD_MB} MB.")
         try:
             raw = base64.b64decode(payload.file_base64, validate=True)
-        except Exception:
+        except binascii.Error:
             fail(422, "Invalid encoded file payload.")
-        max_bytes = settings.MAX_UPLOAD_MB * 1024 * 1024
         if len(raw) > max_bytes:
             fail(422, f"File exceeds maximum size of {settings.MAX_UPLOAD_MB} MB.")
         settings.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)

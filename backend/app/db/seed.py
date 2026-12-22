@@ -1,6 +1,8 @@
 import argparse
 from datetime import timedelta
 from sqlalchemy.orm import Session
+from app.core.config import get_settings
+from app.core.constants import DEMO_ACCOUNT_PASSWORD
 from app.core.security import hash_password
 from app.db.base import Base, utcnow
 from app.db.session import SessionLocal, engine
@@ -28,6 +30,10 @@ from app.models.entities import (
 
 
 def seed_database(db: Session, reset: bool = False) -> dict[str, int]:
+    settings = get_settings()
+    if settings.APP_ENV != "development" or not settings.ENABLE_DEMO_ACCOUNTS:
+        raise RuntimeError("Sample seeding is available only in development when demo accounts are enabled.")
+
     if reset:
         Base.metadata.drop_all(bind=engine)
         Base.metadata.create_all(bind=engine)
@@ -43,7 +49,7 @@ def seed_database(db: Session, reset: bool = False) -> dict[str, int]:
         }
 
     now = utcnow()
-    demo_pw = hash_password("Demo@12345")
+    demo_pw = hash_password(DEMO_ACCOUNT_PASSWORD)
 
     # 5 Brands (invented names; first is the demo brand account)
     brand_specs = [

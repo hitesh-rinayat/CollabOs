@@ -2,7 +2,15 @@ from datetime import timedelta
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 from app.core.config import get_settings
-from app.core.constants import CITIES, COMPENSATION_TYPES, DELIVERABLE_TYPES, INDUSTRIES, LANGUAGES, NICHES
+from app.core.constants import (
+    CITIES,
+    COMPENSATION_TYPES,
+    DELIVERABLE_TYPES,
+    DEMO_ACCOUNT_PASSWORD,
+    INDUSTRIES,
+    LANGUAGES,
+    NICHES,
+)
 from app.core.deps import get_current_user, require_role
 from app.core.errors import fail
 from app.core.security import rate_limit
@@ -50,9 +58,19 @@ router = APIRouter(tags=["analytics_ai_meta"])
 @router.get("/health")
 def health():
     settings = get_settings()
+    demo_accounts = settings.ENABLE_DEMO_ACCOUNTS and settings.APP_ENV == "development"
     return {
         "status": "ok",
-        "demo_accounts": settings.ENABLE_DEMO_ACCOUNTS,
+        "demo_accounts": demo_accounts,
+        "demo_credentials": (
+            {
+                "brand_email": "brand@demo.collabos.ai",
+                "creator_email": "creator@demo.collabos.ai",
+                "password": DEMO_ACCOUNT_PASSWORD,
+            }
+            if demo_accounts
+            else None
+        ),
         "ai": get_ai_status(),
     }
 
@@ -302,6 +320,10 @@ def ai_match_creators(
     db: Session = Depends(get_db),
 ):
     rate_limit(request, "ai_match", 30)
+    if payload.campaign_id is not None:
+        campaign = db.get(Campaign, payload.campaign_id)
+        if not campaign or campaign.brand_id != user.id:
+            fail(404, "Campaign not found")
     return match_creators_from_query(db, payload.query, payload.campaign_id)
 
 

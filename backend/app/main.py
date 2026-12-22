@@ -10,6 +10,66 @@ from app.routers import analytics_ai_meta, applications, auth, campaigns, collab
 settings = get_settings()
 app = FastAPI(title="CollabOS AI", version="1.0.0")
 
+
+class RequestBodyLimitMiddleware:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        settings = get_settings()
+        upload_bytes = max(0, settings.MAX_UPLOAD_MB) * 1024 * 1024
+        max_body_bytes = ((upload_bytes + 2) // 3) * 4 + 1024 * 1024
+
+        async def reject_request(status_code: int, message: str):
+            response = error_response(status_code, message)
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["X-Frame-Options"] = "DENY"
+            response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+            if settings.APP_ENV == "production":
+                response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+            await response(scope, receive, send)
+
+        content_length = dict(scope.get("headers", [])).get(b"content-length")
+        if content_length:
+            try:
+                if int(content_length) > max_body_bytes:
+                    await reject_request(413, "Request body exceeds the allowed size.")
+                    return
+            except ValueError:
+                await reject_request(400, "Invalid Content-Length header.")
+                return
+
+        body = bytearray()
+        more_body = True
+        while more_body:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            chunk = message.get("body", b"")
+            if len(body) + len(chunk) > max_body_bytes:
+                await reject_request(413, "Request body exceeds the allowed size.")
+                return
+            body.extend(chunk)
+            more_body = message.get("more_body", False)
+
+        buffered_body = bytes(body)
+        replayed = False
+
+        async def replay_receive():
+            nonlocal replayed
+            if not replayed:
+                replayed = True
+                return {"type": "http.request", "body": buffered_body, "more_body": False}
+            return await receive()
+
+        await self.app(scope, replay_receive, send)
+
+
+app.add_middleware(RequestBodyLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,

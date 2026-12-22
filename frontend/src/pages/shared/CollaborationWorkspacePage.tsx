@@ -425,23 +425,25 @@ export function CollaborationWorkspacePage() {
                   </p>
                   <p className="text-xs text-muted">Due: {formatDate(d.due_date)}</p>
                 </div>
-                <Select
-                  value={d.status}
-                  onChange={async (e) => {
-                    await api(`/collaborations/${id}/deliverables/${d.id}`, 'PUT', {
-                      type: d.type,
-                      description: d.description,
-                      quantity: d.quantity,
-                      status: e.target.value,
-                    });
-                    refreshAll();
-                    toast.push('Deliverable status updated.', 'success');
-                  }}
-                  options={['pending', 'in_progress', 'submitted', 'approved'].map((s) => ({
-                    value: s,
-                    label: s.replace('_', ' '),
-                  }))}
-                />
+                {(isBrand || d.status !== 'approved') && (
+                  <Select
+                    value={d.status}
+                    onChange={async (e) => {
+                      await api(`/collaborations/${id}/deliverables/${d.id}`, 'PUT', {
+                        type: d.type,
+                        description: d.description,
+                        quantity: d.quantity,
+                        status: e.target.value,
+                      });
+                      refreshAll();
+                      toast.push('Deliverable status updated.', 'success');
+                    }}
+                    options={['pending', 'in_progress', 'submitted', ...(isBrand ? ['approved'] : [])].map((s) => ({
+                      value: s,
+                      label: s.replace('_', ' '),
+                    }))}
+                  />
+                )}
               </Card>
             ))}
           </div>

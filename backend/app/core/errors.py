@@ -9,6 +9,7 @@ STATUS_CODES = {
     409: "CONFLICT",
     422: "VALIDATION",
     429: "RATE_LIMITED",
+    413: "PAYLOAD_TOO_LARGE",
 }
 
 

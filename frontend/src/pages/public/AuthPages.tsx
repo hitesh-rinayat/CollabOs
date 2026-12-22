@@ -19,7 +19,12 @@ export function LoginPage() {
 
   const healthQ = useQuery({
     queryKey: ['health'],
-    queryFn: () => api<{ status: string; demo_accounts: boolean }>('/health'),
+    queryFn: () =>
+      api<{
+        status: string;
+        demo_accounts: boolean;
+        demo_credentials?: { brand_email: string; creator_email: string; password: string } | null;
+      }>('/health'),
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -45,8 +50,9 @@ export function LoginPage() {
 
   const fillDemo = (demoEmail: string) => {
     setEmail(demoEmail);
-    setPassword('Demo@12345');
+    setPassword(healthQ.data?.demo_credentials?.password ?? '');
   };
+  const demoCredentials = healthQ.data?.demo_accounts ? healthQ.data.demo_credentials : undefined;
 
   return (
     <div className="max-w-md mx-auto px-4 py-12 space-y-6">
@@ -92,18 +98,18 @@ export function LoginPage() {
         </p>
       </Card>
 
-      {healthQ.data?.demo_accounts && (
+      {demoCredentials && (
         <Card className="space-y-3 border-warning/30 bg-warning/5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-warning">Sample Demo Accounts</span>
             <Badge tone="warning">SAMPLE DATA</Badge>
           </div>
-          <p className="text-xs text-muted">One-click fill for seeded Nagpur demo accounts (password: Demo@12345):</p>
+          <p className="text-xs text-muted">One-click fill for seeded development demo accounts.</p>
           <div className="grid grid-cols-2 gap-2">
-            <Button type="button" size="sm" variant="secondary" onClick={() => fillDemo('brand@demo.collabos.ai')}>
+            <Button type="button" size="sm" variant="secondary" onClick={() => fillDemo(demoCredentials.brand_email)}>
               Fill Brand Demo
             </Button>
-            <Button type="button" size="sm" variant="secondary" onClick={() => fillDemo('creator@demo.collabos.ai')}>
+            <Button type="button" size="sm" variant="secondary" onClick={() => fillDemo(demoCredentials.creator_email)}>
               Fill Creator Demo
             </Button>
           </div>
