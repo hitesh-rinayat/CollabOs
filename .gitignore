@@ -75,10 +75,6 @@ Thumbs.db
 *.temp
 .cache/
 
-# Screenshots (for local development only)
-screenshots/
-!screenshots/.gitkeep
-
 .vercel
 .env*
 DEVELOPMENT_STATUS.md
