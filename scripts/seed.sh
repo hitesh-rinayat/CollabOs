@@ -4,4 +4,4 @@ cd "$(dirname "$0")/../backend"
 PY=.venv/bin/python
 [[ -f .venv/Scripts/python.exe ]] && PY=.venv/Scripts/python.exe
 "$PY" -m alembic upgrade head
-"$PY" -m app.db.seed "$@"
+"$PY" -m seeders.seed "$@"

@@ -1,6 +1,13 @@
 import argparse
+import sys
 from datetime import timedelta
+from pathlib import Path
 from sqlalchemy.orm import Session
+
+# Add backend to path for imports
+backend_path = Path(__file__).parent.parent
+sys.path.insert(0, str(backend_path))
+
 from app.core.security import hash_password
 from app.db.base import Base, utcnow
 from app.db.session import SessionLocal, engine
