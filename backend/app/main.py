@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 from app.core.config import get_settings
 from app.core.errors import error_response
-from app.routers import analytics_ai_meta, applications, auth, campaigns, collaborations, profiles
+from app.routers import analytics_ai_meta, applications, auth, campaigns, collaborations, profiles, requests
 
 settings = get_settings()
 app = FastAPI(title="CollabOS AI", version="1.0.0")
@@ -143,5 +143,6 @@ api_router.include_router(campaigns.router)
 api_router.include_router(applications.router)
 api_router.include_router(collaborations.router)
 api_router.include_router(analytics_ai_meta.router)
+api_router.include_router(requests.router)
 
 app.include_router(api_router)

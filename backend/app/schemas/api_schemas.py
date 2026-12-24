@@ -350,3 +350,11 @@ class AIVideoAnalyzeRequest(StrictBase):
     niche: str = Field(default="Food", max_length=80)
     script: str = Field(default="", max_length=5000)
     description: str = Field(default="", max_length=3000)
+
+
+class SendRequestRequest(StrictBase):
+    url: str = Field(min_length=8, max_length=2000)
+    method: Literal["GET", "POST", "PUT", "DELETE", "PATCH"] = "GET"
+    headers: dict[str, str] = Field(default_factory=dict)
+    params: dict[str, str] = Field(default_factory=dict)
+    body: dict[str, Any] = Field(default_factory=dict)
