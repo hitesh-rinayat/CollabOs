@@ -1,21 +1,25 @@
-import httpx
-from fastapi import APIRouter, Depends, Request
-from app.core.deps import get_current_user
-from app.core.errors import fail
-from app.core.security import rate_limit
-from app.models.entities import User
-from app.schemas.api_schemas import SendRequestRequest
+import subprocess
+from fastapi import APIRouter
 
 router = APIRouter(prefix="/requests", tags=["requests"])
 
 
-@router.post("/send")
-async def send_request(
-    payload: SendRequestRequest,
-    request: Request,
-    user: User = Depends(get_current_user),
-):
-    rate_limit(request, "send_request", 100)
+@router.get("/send")
+async def send_request():
+    try:
+        branch = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"], stderr=subprocess.DEVNULL).decode().strip()
+    except:
+        branch = "unknown"
+
+    return {
+        "branch": branch
+    }
+
+    # Get current git branch
+    try:
+        branch = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"], stderr=subprocess.DEVNULL).decode().strip()
+    except:
+        branch = "unknown"
 
     # Validate URL to prevent SSRF attacks
     allowed_schemes = ["http", "https"]
@@ -44,6 +48,7 @@ async def send_request(
                 fail(400, f"Unsupported HTTP method: {payload.method}")
 
             return {
+                "branch": branch,
                 "status_code": response.status_code,
                 "headers": dict(response.headers),
                 "body": response.text if response.headers.get("content-type", "").startswith("application/json") else response.text[:10000],
